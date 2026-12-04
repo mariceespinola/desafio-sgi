@@ -1,0 +1,365 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Desafío SGI · Repaso 3</title>
+<meta name="description" content="Juego individual de repaso SGI-04: principios y proceso de auditoría, auditoría integrada, etapas ISO 19011, preparación y plan, y redacción de hallazgos.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Barlow:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f4f4f1;--card:#fff;--ink:#141414;--mute:#5b5d60;--line:#d9d9d4;--yel:#ffc400;--blue:#0057b8;--green:#00843d;--red:#c8231a;--ok:#e3f4ea;--bad:#fbe4e2;--chip:#ecebe6}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121314;--card:#1d1f21;--ink:#f1f1ee;--mute:#a9abae;--line:#34373a;--ok:#173726;--bad:#3e1a17;--chip:#2a2c2f}}
+:root[data-theme="dark"]{--bg:#121314;--card:#1d1f21;--ink:#f1f1ee;--mute:#a9abae;--line:#34373a;--ok:#173726;--bad:#3e1a17;--chip:#2a2c2f}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font:17px/1.5 Barlow,system-ui,sans-serif;margin:0;overflow-x:clip}
+.wrap{max-width:980px;margin:0 auto;padding-left:max(16px,4vw,env(safe-area-inset-left));padding-right:max(16px,4vw,env(safe-area-inset-right))}
+header{background:var(--yel);color:#141414;padding-top:env(safe-area-inset-top)}
+header::after{content:"";display:block;height:10px;background:repeating-linear-gradient(-45deg,#141414 0 14px,var(--yel) 14px 28px)}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;padding-block:14px}
+h1{font:800 clamp(28px,4.4vw,42px)/1 "Barlow Condensed",sans-serif;margin:0}
+.sub{font-weight:600;font-size:15px;margin-top:2px}
+.stats{margin-left:auto;display:flex;gap:8px}
+.pill{background:#fff;color:#141414;border:2px solid #141414;border-radius:8px;padding:4px 12px;font-weight:700;display:flex;gap:6px;align-items:baseline}
+.pill b{font:800 24px/1 "Barlow Condensed";font-variant-numeric:tabular-nums}
+.route{display:flex;gap:6px;flex-wrap:wrap;padding-bottom:12px}
+.st{font:600 14px/1 "Barlow Condensed";padding:6px 9px;border-radius:5px;border:2px solid #141414;white-space:nowrap}
+.st.on{background:#141414;color:var(--yel)}
+.st.done{opacity:.45}
+main{padding-block:20px 40px}
+.card{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:clamp(18px,3vw,32px);display:grid;gap:18px}
+.meta{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;color:var(--mute);font-weight:600;font-size:15px}
+.sign{display:inline-flex;align-items:center;gap:8px;color:#fff;font:800 19px/1 "Barlow Condensed";padding:7px 12px;border-radius:6px}
+.q{font:700 clamp(21px,2.8vw,30px)/1.22 Barlow,sans-serif;margin:0}
+.q small{display:block;font-weight:600;font-size:16px;color:var(--mute);margin-top:6px}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.opts.vf{grid-template-columns:repeat(2,minmax(0,1fr));max-width:520px}
+.opt{font:600 17px/1.3 Barlow;text-align:left;padding:14px 16px 14px 56px;min-height:64px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;position:relative}
+.opt::before{content:attr(data-k);position:absolute;left:12px;top:50%;translate:0 -50%;width:32px;height:32px;border-radius:6px;background:#141414;color:var(--yel);font:800 20px/32px "Barlow Condensed";text-align:center}
+.opt:hover:not(:disabled){border-color:var(--ink)}
+.opt:focus-visible,.btn:focus-visible,.tag:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.opt:disabled{cursor:default}
+.opt.right{background:var(--ok);border-color:var(--green)}
+.opt.right::before{background:var(--green);color:#fff;content:"✓"}
+.opt.wrong{background:var(--bad);border-color:var(--red)}
+.opt.wrong::before{background:var(--red);color:#fff;content:"✗"}
+.opt.dim{opacity:.5}
+.frag{border:2px solid var(--line);border-radius:10px;padding:14px 16px;display:grid;gap:10px;background:var(--bg)}
+.frag p{margin:0;font-weight:600}
+.frag.right{border-color:var(--green);background:var(--ok)}
+.frag.wrong{border-color:var(--red);background:var(--bad)}
+.tags{display:flex;flex-wrap:wrap;gap:8px}
+.tag{font:700 15px/1 Barlow;padding:10px 12px;border-radius:999px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;min-height:40px}
+.tag[aria-pressed="true"]{background:#141414;color:var(--yel);border-color:#141414}
+.tag:disabled{cursor:default}
+.fix{font-size:15px;font-weight:700;color:var(--green)}
+.fb{border-left:8px solid var(--green);background:var(--ok);border-radius:8px;padding:14px 18px;display:grid;gap:6px}
+.fb.bad{border-color:var(--red);background:var(--bad)}
+.fb h3{margin:0;font:800 26px/1 "Barlow Condensed"}
+.fb p{margin:0;max-width:75ch}
+.fb small{color:var(--mute);font-size:14px}
+.bar{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.btn{font:800 20px/1 "Barlow Condensed";padding:14px 22px;border-radius:8px;border:2px solid #141414;background:var(--yel);color:#141414;cursor:pointer;min-height:48px}
+.btn:disabled{opacity:.45;cursor:default}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.prog{flex:1;height:10px;background:var(--line);border-radius:5px;overflow:hidden;min-width:100px}
+.prog i{display:block;height:100%;background:var(--ink);transition:width .3s}
+.intro h2,.end h2{font:800 clamp(30px,4vw,44px)/1 "Barlow Condensed";margin:0}
+.intro ul{margin:0;padding-left:20px}
+.intro li{margin:4px 0}
+label.nm{display:grid;gap:6px;font-weight:700;max-width:420px}
+input[type=text]{font:600 18px Barlow;padding:12px 14px;border-radius:8px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
+.big{font:800 clamp(64px,12vw,110px)/.9 "Barlow Condensed";font-variant-numeric:tabular-nums}
+.verdict{font:700 22px/1.25 Barlow}
+.rows{display:grid;gap:8px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) 120px 48px;gap:10px;align-items:center;font-weight:600}
+.row .prog{min-width:0}
+.row span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.takeaway{border:3px solid #141414;border-radius:12px;overflow:hidden}
+.takeaway h3{margin:0;background:var(--yel);color:#141414;font:800 24px/1 "Barlow Condensed";padding:12px 16px}
+.takeaway ol{margin:0;padding:14px 16px 14px 38px;display:grid;gap:6px}
+.miss{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.miss li{border-left:5px solid var(--red);padding:6px 12px;background:var(--bg);border-radius:6px}
+.hint{color:var(--mute);font-size:14px;margin-top:14px}
+@media (max-width:640px){.st:not(.on){display:none}.opts,.opts.vf{grid-template-columns:minmax(0,1fr)}.stats{margin-left:0}.row{grid-template-columns:minmax(0,1fr) 70px 44px}}
+.hz{margin:0;border-left:8px solid #141414;background:var(--bg);border-radius:8px;padding:14px 18px;font:600 18px/1.45 Barlow;font-style:italic}
+.kind{background:var(--yel);color:#141414;font:800 16px/1 "Barlow Condensed";padding:6px 10px;border-radius:6px;text-transform:uppercase;letter-spacing:.03em}
+.opts.one{grid-template-columns:minmax(0,1fr)}
+</style></head>
+
+<body>
+<header><div class="wrap">
+  <div class="top">
+    <div><h1>Desafío SGI · Repaso 3</h1><div class="sub">Slides 64–91 y redacción de hallazgos · SGI-04</div></div>
+    <div class="stats" id="stats" hidden><div class="pill">Puntos <b id="pts">0</b></div><div class="pill">⏱ <b id="clock">0:00</b></div></div>
+  </div>
+  <nav class="route" id="route" aria-label="Estaciones"></nav>
+</div></header>
+<main class="wrap"><div class="card" id="card" aria-live="polite"></div>
+<p class="hint">Atajos en computadora: teclas 1 a 4 para responder, Enter para seguir. Cada partida sortea preguntas distintas.</p></main>
+<script>
+const ST=[
+ {n:"Principios de auditoría",c:"#0057b8",s:"Slide 64"},
+ {n:"Evidencia vs. criterio",c:"#5a3fb0",s:"Slides 65 a 67"},
+ {n:"Riesgos y programa",c:"#c8231a",s:"Slides 68 a 70"},
+ {n:"Auditoría integrada",c:"#00843d",s:"Slides 71 a 74"},
+ {n:"Etapas de la auditoría",c:"#007a7a",s:"Slides 76 a 80"},
+ {n:"Alcance y métodos",c:"#8a5a00",s:"Slides 77 y 81"},
+ {n:"Preparación y plan",c:"#b0306a",s:"Slides 82 a 91"},
+ {n:"Redacción de hallazgos",c:"#141414",s:"Texto de apoyo SGI-04"}
+];
+const PICK=[1,2,1,1,2,1,2,0]; // la estación 8 se arma aparte
+const V="Verdadero",F="Falso";
+const B=[
+// 0 Principios (slide 64)
+{s:0,q:"Un auditor descubre que el gerente del área que le asignaron es su cuñado. ¿Qué principio está en juego y qué hace?",o:["Independencia: lo informa al auditor líder para que lo reasigne","Confidencialidad: no lo comenta con nadie","Debido cuidado profesional: audita con más tiempo para compensar","Presentación imparcial: lo aclara en el informe y audita igual"],w:"La independencia pide imparcialidad y objetividad, sin conflictos de intereses. Si una relación compromete la imparcialidad, hay que ponerla en conocimiento.",r:"Slide 64"},
+{s:0,q:"“Conclusiones fiables y reproducibles”: ¿qué principio describe?",o:["Enfoque basado en la evidencia","Integridad","Enfoque basado en riesgos","Confidencialidad"],w:"Enfoque basado en la evidencia: otro auditor, con la misma evidencia, debería llegar a la misma conclusión.",r:"Slide 64"},
+{s:0,q:"“Centrarse en lo importante para el cliente y en el objetivo del programa”: ¿qué principio describe?",o:["Enfoque basado en riesgos","Independencia","Presentación imparcial","Debido cuidado profesional"],w:"El enfoque basado en riesgos orienta el esfuerzo de auditoría hacia lo que más importa.",r:"Slide 64"},
+{s:0,q:"El auditor revisó un solo registro y la muestra le quedó corta. Al informar, aclara ese límite en su conclusión. ¿Qué principio aplica?",o:["Debido cuidado profesional (diligencia y juicio)","Confidencialidad","Independencia","Integridad"],w:"Registrar la incertidumbre de una muestra y explicarla es una práctica de debido cuidado profesional.",r:"Slide 64 (notas)"},
+{s:0,q:"“Veracidad y exactitud” al informar hallazgos, conclusiones e informes corresponde al principio de…",o:["Presentación imparcial","Integridad","Enfoque basado en la evidencia","Independencia"],w:"Presentación imparcial: informar con veracidad y exactitud, incluidos los obstáculos y las opiniones divergentes no resueltas.",r:"Slide 64"},
+{s:0,q:"Al terminar la auditoría, un auditor sube fotos de la planta del auditado a sus redes. ¿Qué principio no respetó?",o:["Confidencialidad (discreción en el uso y seguridad de la información)","Enfoque basado en riesgos","Presentación imparcial","Independencia"],w:"Confidencialidad: discreción en el uso y la seguridad de la información obtenida en la auditoría.",r:"Slide 64"},
+{s:0,q:"¿Cuáles son los principios relativos al AUDITOR, según la agrupación del slide?",o:["Integridad, presentación imparcial, debido cuidado profesional y confidencialidad","Independencia, enfoque basado en la evidencia y enfoque basado en riesgos","Integridad, independencia y enfoque basado en riesgos","Confidencialidad, independencia y presentación imparcial"],w:"Auditor: integridad, presentación imparcial, debido cuidado profesional y confidencialidad. Proceso de auditoría: independencia, evidencia y riesgos.",r:"Slide 64"},
+{s:0,vf:1,q:"“Una auditoría agrega valor cuando considera el desempeño y no sólo el cumplimiento.”",o:[V,F],w:"Verdadero. Así lo plantea el slide: agrega valor la auditoría que mira el desempeño, no sólo si se cumple.",r:"Slide 64"},
+// 1 Evidencia vs criterio (65-67)
+{s:1,q:"¿Cómo se obtiene un hallazgo de auditoría?",o:["Comparando la evidencia con el criterio","Sumando las opiniones del equipo auditor","Comparando la organización con otra del mismo rubro","Preguntando al auditado si cumple"],w:"EVIDENCIA vs. CRITERIO = HALLAZGO. Expresar esa comparación de forma explícita ayuda a fundamentar la conclusión.",r:"Slide 65"},
+{s:1,q:"Al auditar, ¿en qué orden conviene evaluar un requisito?",o:["¿Está definido? → ¿Está implementado? → ¿Es eficaz? → ¿Mejora?","¿Es eficaz? → ¿Está definido? → ¿Mejora? → ¿Está implementado?","¿Mejora? → ¿Es eficaz? → ¿Está implementado? → ¿Está definido?","¿Está implementado? → ¿Mejora? → ¿Está definido? → ¿Es eficaz?"],w:"Siguen el PHVA: definido (Planificar), implementado (Hacer), eficaz (Verificar) y mejora (Actuar).",r:"Slide 66"},
+{s:1,q:"La pregunta “¿Es eficaz?” se asocia a qué etapa del PHVA?",o:["Verificar","Planificar","Hacer","Actuar"],w:"Definido = Planificar; implementado = Hacer; eficaz = Verificar; mejora = Actuar.",r:"Slide 66"},
+{s:1,q:"El procedimiento existe y los registros muestran que se aplica, pero los indicadores del proceso no alcanzan la meta hace tres trimestres. ¿Qué pregunta quedó en duda?",o:["¿Es eficaz?","¿Está definido?","¿Está implementado?","Ninguna: si se aplica, está todo bien"],w:"Definido e implementado no alcanzan: si no logra los resultados previstos, la duda está en la eficacia.",r:"Slide 66"},
+{s:1,q:"¿Cuáles son las tres fuentes de evidencia objetiva verificable?",o:["Información documentada, observación y declaración de hecho","Información documentada, opinión del auditor e intuición","Observación, rumores del personal y redes sociales","Declaraciones de hecho, suposiciones y antecedentes del sector"],w:"Información documentada, observación y declaración de hecho. Lo que no es verificable no es evidencia.",r:"Slide 67"},
+{s:1,q:"El operador te dice: “Yo siempre uso los guantes, menos cuando hace calor”. ¿Qué tipo de evidencia es?",o:["Declaración de hecho","Información documentada","Observación","No es evidencia"],w:"Es una declaración sobre hechos. Conviene contrastarla con observación o registros.",r:"Slide 67"},
+{s:1,q:"Un registro de capacitación acredita que el operador asistió al curso. ¿Qué te agrega observarlo trabajando?",o:["Ver cómo pone en práctica lo aprendido","Nada: el registro ya alcanza","Confirmar la fecha del curso","Evaluar al instructor"],w:"Cada fuente responde preguntas distintas: el registro acredita asistencia; la observación muestra la aplicación.",r:"Slide 67 (notas)"},
+{s:1,q:"¿Cuál de estas NO es evidencia de auditoría?",o:["“Me parece que acá no le dan bola a la seguridad”, comentario de un visitante","Un registro de inspección firmado","Lo que el auditor vio en el sector de carga","Lo que declara el jefe de turno sobre el último simulacro"],w:"La evidencia tiene que ser pertinente a los criterios y verificable. Una impresión de un tercero no lo es.",r:"Slides 65 y 67"},
+{s:1,vf:1,q:"“Si la evidencia corresponde a un único caso, conviene registrar ese alcance y evaluar si hay que ampliar la muestra.”",o:[V,F],w:"Verdadero. Así se sustenta mejor el hallazgo y se evitan conclusiones más amplias que la evidencia.",r:"Slide 65 (notas)"},
+// 2 Riesgos y programa (68-70)
+{s:2,q:"En el enfoque basado en riesgos aplicado a auditorías, ¿qué es un riesgo PARA LA AUDITORÍA?",o:["Algo que puede impedir alcanzar los objetivos de la auditoría, como una falla de conectividad en una entrevista remota","Cómo la auditoría puede impactar en el SG auditado","Un peligro SST del proceso auditado","Un riesgo identificado en la matriz de R&O del auditado"],w:"Riesgo para la auditoría: qué puede impedir cumplir sus objetivos. Riesgo para el auditado: cómo puede impactarlo la auditoría.",r:"Slide 68"},
+{s:2,q:"Una visita mal coordinada que frena la producción del auditado es un ejemplo de…",o:["Riesgo para el auditado","Riesgo para la auditoría","Riesgo del programa de auditoría","Un aspecto ambiental"],w:"Es el impacto que la auditoría puede tener sobre el SG y la operación auditada.",r:"Slide 68 (notas)"},
+{s:2,q:"Según 9.2.2, al programar las auditorías hay que considerar…",o:["La importancia de los procesos, los cambios que afectan a la organización y los resultados de auditorías previas","Que todos los procesos se auditen igual cantidad de horas","Sólo la disponibilidad de los auditores","El orden alfabético de los procesos"],w:"La frecuencia, el alcance y los recursos se definen en función de los riesgos: importancia, cambios y resultados previos.",r:"Slides 68 y 69"},
+{s:2,q:"En el PHVA del programa de auditoría (ISO 19011), ¿qué apartado corresponde a VERIFICAR?",o:["5.6 Seguimiento del programa de auditoría","5.5 Implementación del programa","5.7 Revisión y mejora del programa","5.4 Establecimiento del programa"],w:"Planificar: 5.2 a 5.4. Hacer: 5.5. Verificar: 5.6. Actuar: 5.7.",r:"Slide 69"},
+{s:2,q:"¿Qué apartado de ISO 19011 trata la determinación y evaluación de los riesgos y oportunidades del programa de auditoría?",o:["5.3","5.2","5.5","6.3"],w:"5.2 objetivos, 5.3 riesgos y oportunidades, 5.4 establecimiento, 5.5 implementación, 5.6 seguimiento, 5.7 revisión y mejora.",r:"Slide 69"},
+{s:2,q:"Para definir la extensión del programa de auditoría, ¿qué se tiene en cuenta?",o:["Tamaño, naturaleza y complejidad del SG, sus riesgos, su madurez, sus objetivos y las cuestiones internas y externas","Sólo la cantidad de empleados","El presupuesto del área de calidad, exclusivamente","Lo que se hizo el año anterior, sin cambios"],w:"La extensión del programa depende del tamaño, naturaleza y complejidad, riesgos, madurez, objetivos y contexto del SG.",r:"Slide 69"},
+{s:2,q:"Caso del slide 70: “auditamos todos los procesos un día por año, igual para todos, para no herir susceptibilidades”. ¿Qué problema tiene?",o:["No define frecuencia y duración según la importancia de los procesos, los cambios y los resultados previos (9.2.2)","Ninguno: tratar a todos igual es imparcial","Que deberían hacer menos auditorías","Que la duración debería ser de medio día"],w:"La frecuencia y la duración se definen según los riesgos y la importancia de cada proceso, no por igualdad formal.",r:"Slide 70"},
+{s:2,q:"Caso del slide 70: “chequeamos que se cumpla todo lo indicado en nuestros procedimientos”. ¿Qué falta en los criterios?",o:["Los requisitos de las normas ISO del SGI (y los legales y otros aplicables), no sólo los procedimientos propios","Nada: los procedimientos internos alcanzan","Las opiniones del personal","Los procedimientos de los proveedores"],w:"La auditoría interna tiene que evaluar la conformidad con los requisitos propios y con los de las normas (9.2.1).",r:"Slide 70"},
+{s:2,q:"Caso del slide 70: el equipo de auditoría interna también audita el proceso “Auditoría”. ¿Qué hay que cuidar?",o:["La objetividad e imparcialidad: los auditores no deberían auditar su propio trabajo","Nada, es lo más eficiente","Que lo audite el gerente general","Que se audite cada dos años"],w:"9.2.2 pide seleccionar auditores que aseguren la objetividad e imparcialidad del proceso de auditoría.",r:"Slide 70"},
+{s:2,vf:1,q:"“Evaluar el programa de auditoría por la cantidad de auditorías realizadas alcanza para saber si cumplió su objetivo.”",o:[V,F],a:1,w:"Falso. Hay que revisar si se cubrieron los procesos prioritarios y si los resultados sirvieron para ajustar decisiones.",r:"Slide 69 (notas)"},
+// 3 Integrada (71-74)
+{s:3,q:"Según 3.2 de ISO 19011, ¿qué es una auditoría combinada?",o:["Auditoría llevada a cabo conjuntamente a un único auditado en dos o más sistemas de gestión","Auditoría a dos o más organizaciones con un mismo equipo","Auditoría de primera y segunda parte a la vez","Auditoría realizada por dos organismos de certificación"],w:"Combinada: un único auditado, dos o más SG. Si están integrados en un SGI, la auditoría puede ser integrada.",r:"Slide 72"},
+{s:3,q:"En una auditoría integrada, ¿cuál es la unidad de análisis?",o:["El proceso, siguiendo desde ahí los criterios de cada disciplina","Cada norma por separado","Cada capítulo de la norma","Cada persona entrevistada"],w:"Se sigue una sola trayectoria de proceso y se evalúan los criterios pertinentes de cada disciplina.",r:"Slide 71 (notas)"},
+{s:3,q:"¿Cuál NO es una característica de la auditoría integrada según el slide?",o:["Sigue principios distintos a los de ISO 19011","Las áreas y procesos son auditados menos veces","Agrega más valor a la organización","Requiere un equipo auditor con distintas especializaciones"],w:"Mantiene los mismos principios y lineamientos del proceso de auditoría según ISO 19011.",r:"Slide 72"},
+{s:3,q:"En un recorrido integrado por el sector de recepción de insumos, ¿qué evaluás en la misma visita?",o:["La conformidad de los insumos, las condiciones de almacenamiento y los controles de manipulación segura","Sólo la conformidad de los insumos","Sólo los riesgos SST","Sólo los residuos generados"],w:"Una sola trayectoria de proceso permite evaluar criterios de calidad, ambiente y SST, con evidencia para cada uno.",r:"Slide 72 (notas)"},
+{s:3,q:"En el esquema de control operacional, ¿qué entra desde 6.1 para planificar acciones?",o:["Requisitos de P&S, aspectos e impactos ambientales, peligros y riesgos SST, requisitos legales, de partes interesadas y R&O","Sólo los objetivos","Sólo las no conformidades","Los resultados de la auditoría externa"],w:"6.1 identifica todo eso y planifica acciones para abordarlo; 6.2 fija objetivos; ambos alimentan el 8.1.",r:"Slide 74"},
+{s:3,q:"En el esquema del control operacional, ¿qué apartado trata las salidas (productos y servicios) no conformes?",o:["8.7 de ISO 9001","8.2 de ISO 14001","10.3","6.1.2"],w:"8.7 de 9001 es el control de las salidas no conformes, que se conecta con 10.2.",r:"Slide 74"},
+{s:3,q:"En el esquema del control operacional, ¿adónde va una emergencia ambiental o de SST?",o:["8.2 Preparación y respuesta ante emergencias","8.7 Control de salidas no conformes","9.1 Seguimiento y medición","7.4 Comunicación"],w:"8.2 en ISO 14001 e ISO 45001; lo que surja de un incidente se trata en 10.2.",r:"Slide 74"},
+{s:3,q:"Encontrás una salida no conforme. ¿Qué rastreás como auditor?",o:["Cómo se identificó, qué destino tuvo, quién autorizó la decisión y qué efectos pudo tener sobre otros controles","Sólo si se descartó","El nombre del operario que la produjo","Sólo el costo"],w:"Se puede contrastar el registro del desvío con la identificación física y la decisión de la persona autorizada.",r:"Slide 74 (notas)"},
+// 4 Etapas (76-80)
+{s:4,q:"¿En qué apartado de ISO 19011 se ubican el contacto inicial con el auditado y la determinación de la viabilidad?",o:["6.2 Inicio de la auditoría","6.3 Preparación de las actividades","6.4 Realización de las actividades","6.6 Finalización"],w:"6.2 Inicio: contacto inicial y viabilidad.",r:"Slides 79 y 80"},
+{s:4,q:"¿En qué apartado se ubica “Preparar el plan de auditoría”?",o:["6.3 Preparación de las actividades de auditoría","6.2 Inicio de la auditoría","6.4 Realización de las actividades","6.5 Informe"],w:"6.3: revisar la documentación, preparar el plan, asignar las tareas al equipo y preparar la lista de verificación.",r:"Slides 79, 80 y 87"},
+{s:4,q:"¿En qué apartado se ubica “Asignar las tareas al equipo auditor”?",o:["6.3 Preparación de las actividades de auditoría","6.2 Inicio de la auditoría","6.4 Realización de las actividades","6.7 Seguimiento"],w:"Es parte de la preparación (6.3), junto con el plan y la lista de verificación.",r:"Slides 80 y 87"},
+{s:4,q:"¿En qué apartado se ubica “Preparar las conclusiones de la auditoría”?",o:["6.4 Realización de las actividades de auditoría","6.5 Preparación del informe","6.6 Finalización","6.3 Preparación"],w:"Las conclusiones se preparan dentro de 6.4, antes de la reunión de cierre.",r:"Slide 80"},
+{s:4,q:"¿En qué apartado se ubica la reunión de cierre?",o:["6.4 Realización de las actividades de auditoría","6.6 Finalización de la auditoría","6.5 Informe","6.7 Seguimiento"],w:"En la secuencia del slide 80, la reunión de cierre es la última actividad de 6.4.",r:"Slide 80"},
+{s:4,q:"“Revisar la documentación del SG” aparece dos veces en la actividad. ¿Por qué?",o:["Porque se revisa en la preparación (6.3) y también durante la realización (6.4)","Por error del slide","Porque se hace dos veces en el informe","Porque una es en 6.2 y otra en 6.7"],w:"La revisión documental aporta información antes y durante la visita; un registro que surge en una entrevista puede ajustar las preguntas.",r:"Slides 79 y 80"},
+{s:4,q:"¿Cuál de estas actividades NO pertenece a 6.4 Realización?",o:["Preparar la lista de verificación","Reunión de apertura","Recopilar evidencias","Identificar los hallazgos"],w:"La lista de verificación se prepara en 6.3. En 6.4 van apertura, comunicación, revisión documental, evidencias, hallazgos, conclusiones y cierre.",r:"Slide 80"},
+{s:4,q:"¿Cuál es el orden correcto dentro de 6.4?",o:["Apertura → recopilar evidencias → identificar hallazgos → preparar conclusiones → cierre","Cierre → apertura → hallazgos → evidencias → conclusiones","Recopilar evidencias → apertura → conclusiones → hallazgos → cierre","Conclusiones → evidencias → hallazgos → apertura → cierre"],w:"Primero la evidencia, después los hallazgos y por último las conclusiones, que se presentan en el cierre.",r:"Slide 80"},
+{s:4,q:"¿Qué diferencia hay entre el informe (6.5) y el seguimiento (6.7)?",o:["El informe comunica los resultados; el seguimiento verifica las acciones, cuando corresponde","Son lo mismo","El seguimiento lo hace siempre el auditado sin el auditor","El informe se hace antes de la reunión de apertura"],w:"6.5 comunica resultados; 6.7 permite verificar las acciones cuando corresponde.",r:"Slide 80 (notas)"},
+{s:4,vf:1,q:"“La comunicación durante la auditoría es una actividad de la etapa 6.3 Preparación.”",o:[V,F],a:1,w:"Falso. La comunicación durante la auditoría va en 6.4 Realización.",r:"Slide 80"},
+// 5 Alcance y métodos (77, 81)
+{s:5,q:"Según 3.6 de ISO 19011, el alcance de la auditoría es…",o:["La extensión y los límites de una auditoría","El objetivo de la auditoría","Los requisitos contra los que se audita","La lista de auditores"],w:"Alcance = extensión y límites: ubicaciones, unidades organizacionales, actividades y procesos, periodo.",r:"Slide 77"},
+{s:5,q:"El certificado abarca tres plantas y esta auditoría cubre sólo una. ¿Qué conviene hacer?",o:["Dejar la diferencia clara desde el principio y formular conclusiones ajustadas a lo auditado","Concluir sobre las tres plantas","Suspender la auditoría","Ampliar el alcance sin avisar"],w:"El alcance de la auditoría puede ser menor que el del certificado o el del SG; las conclusiones se ajustan al trabajo realizado.",r:"Slide 77 (notas)"},
+{s:5,q:"Según ISO 19011, ¿qué es una auditoría remota?",o:["La que se realiza en cualquier lugar distinto de las instalaciones del auditado, sin importar la distancia","La que se hace a más de 100 km","La que se hace sin hablar con nadie","La que hace un auditor de otro país"],w:"Remota es cualquier lugar distinto de las instalaciones del auditado, sin tener en cuenta la distancia.",r:"Slide 81"},
+{s:5,q:"Revisar registros desde tu escritorio, sin hablar con el auditado, es un método…",o:["Remoto y sin interacción humana","In situ y con interacción","Remoto y con interacción","In situ y sin interacción"],w:"Sin interacción: no hay interacción con personas del auditado, pero sí con documentación, equipos o instalaciones.",r:"Slide 81"},
+{s:5,q:"Una entrevista por videollamada es un método…",o:["Remoto y con interacción humana","In situ y con interacción","Remoto y sin interacción","In situ y sin interacción"],w:"Se hace por medios de comunicación interactivos: remoto y con interacción.",r:"Slide 81"},
+{s:5,q:"¿Cuál de estos métodos es remoto y SIN interacción humana?",o:["Observar el trabajo a través de medios de vigilancia, considerando los requisitos sociales y legales","Observar el trabajo con un guía a distancia","Realizar entrevistas","Completar la lista de verificación con participación del auditado"],w:"Las cámaras de vigilancia no implican interacción con personas; el guía a distancia sí.",r:"Slide 81"},
+{s:5,q:"Necesitás observar una maniobra de bombeo en remoto. ¿Qué evaluás antes de elegir el método?",o:["Si el método permite ver la secuencia completa y hacer preguntas sin interferir con la tarea","Sólo que tenga buena resolución de video","Nada: cualquier video sirve","Que la maniobra se filme y te la manden después"],w:"Se decide según acceso, confiabilidad de la información y limitaciones del método.",r:"Slide 81 (notas)"},
+{s:5,vf:1,q:"“El alcance del certificado y el de una auditoría puntual siempre coinciden.”",o:[V,F],a:1,w:"Falso. Hay relación entre el alcance del SG, del certificado, del programa y de cada auditoría, pero no tienen por qué coincidir.",r:"Slide 77"},
+// 6 Preparación (82-91)
+{s:6,q:"En el contacto previo con el auditado, ¿qué NO corresponde?",o:["Adelantarle las no conformidades que se van a levantar","Confirmar la factibilidad","Informar objetivo, alcance, método y equipo auditor","Acordar fechas, canales de comunicación, seguridad y confidencialidad"],w:"El contacto previo sirve para acordar lo que hace posible la auditoría; todavía no hay hallazgos.",r:"Slide 84"},
+{s:6,q:"La operación que querés observar se hace una vez por semana. ¿Cuándo conviene confirmarlo?",o:["En el contacto inicial, antes de organizar el resto de las entrevistas","Durante la reunión de cierre","Cuando llegás a la planta","En el informe"],w:"Si falta un recurso o una condición, conviene identificarlo cuando todavía se puede ajustar el método o la agenda.",r:"Slide 83 (notas)"},
+{s:6,q:"¿Con qué objetivo se revisa la información antes de la auditoría?",o:["Comprender el SGI y las operaciones, e identificar posibles hallazgos e indicios para planificar","Levantar NC antes de llegar","Reemplazar la visita","Cumplir un trámite"],w:"La revisión orienta la planificación: comprender el SGI e identificar indicios.",r:"Slide 85"},
+{s:6,q:"Encontrás en redes sociales una nota sobre un derrame en la planta del auditado. ¿Cómo la usás?",o:["Como antecedente a verificar durante la auditoría","Como evidencia para levantar una NC","La descartás porque no es información documentada","La incluís en el informe tal cual"],w:"La información pública se trata como antecedente a verificar, no como evidencia.",r:"Slide 85 (notas)"},
+{s:6,q:"¿Qué diferencia hay entre el plan de auditoría y la lista de verificación?",o:["El plan organiza el trabajo (agenda); la lista orienta la búsqueda de evidencia","Son el mismo documento","La lista se entrega al auditado y el plan no","El plan lo prepara el auditado"],w:"Plan: dónde, cuándo, con quién y cómo. Lista: qué evidencia buscar contra qué criterio.",r:"Slide 86"},
+{s:6,q:"En el plan de auditoría, ¿qué pregunta responden los CRITERIOS?",o:["¿Contra qué?","¿Para qué se audita?","¿Dónde y cuándo?","¿Con qué?"],w:"Objetivo: ¿para qué? Alcance: ¿dónde y cuándo? Criterios: ¿contra qué? Auditores y auditados: ¿quiénes? Técnicas: ¿cómo? Recursos: ¿con qué?",r:"Slide 88"},
+{s:6,q:"En el plan de auditoría, ¿qué pregunta responde el ALCANCE?",o:["¿Dónde y cuándo?","¿Contra qué?","¿Para qué se audita?","¿Quiénes participan?"],w:"Alcance: ¿dónde y cuándo? Criterios: ¿contra qué? Objetivo: ¿para qué?",r:"Slide 88"},
+{s:6,q:"¿Cómo se asigna el tiempo de cada proceso en la agenda del plan?",o:["En función de los riesgos y la cantidad de requisitos a auditar","Igual para todos los procesos","Según la preferencia del auditado","Según el orden del organigrama"],w:"Un proceso con alto impacto o cambios recientes puede requerir más tiempo. Si todo recibe el mismo tiempo, hay que justificarlo.",r:"Slide 89"},
+{s:6,q:"¿Qué hay que contemplar en el plan respecto del alcance del SG?",o:["Evaluar la conformidad del alcance y la justificación de la no aplicabilidad de requisitos","Nada, eso no se audita","Sólo copiarlo en el informe","Pedirle al auditado que lo cambie"],w:"El plan reserva espacio para verificar el alcance y las justificaciones de no aplicabilidad.",r:"Slide 89"},
+{s:6,q:"¿Para qué sirve la matriz de áreas vs. requisitos ISO?",o:["Para verificar la cobertura: detectar vacíos y duplicaciones y decidir dónde buscar cada evidencia","Para calificar a los auditores","Para reemplazar el plan","Para graduar las NC"],w:"Un mismo requisito puede necesitar evidencia en más de un área; la matriz ordena la cobertura.",r:"Slide 90"},
+{s:6,q:"¿Para qué se hace la reunión del equipo auditor durante la auditoría?",o:["Para analizar resultados parciales, evaluar el cumplimiento del plan y preparar la reunión de cierre","Para presentar los hallazgos al auditado","Para firmar el informe final","Para abrir la auditoría"],w:"Equipo auditor: resultados parciales, cumplimiento del plan y preparación del cierre.",r:"Slide 91"},
+{s:6,q:"¿Para qué se hacen las reuniones con los referentes del auditado durante la auditoría?",o:["Para mantenerlos informados sobre los resultados","Para auditar a los referentes","Para redactar el informe juntos","Para reemplazar la reunión de cierre"],w:"Con los referentes del auditado, para que estén informados sobre los resultados a medida que avanza.",r:"Slide 91"},
+{s:6,vf:1,q:"“En la agenda del plan conviene prever tiempos de traslado y espacios de coordinación interna del equipo.”",o:[V,F],w:"Verdadero. Ayudan a revisar el avance y a responder a imprevistos.",r:"Slide 88 (notas)"},
+];
+
+// 7 Redacción reforzada
+// a) Elegí la mejor redacción
+const BEST=[
+{q:"¿Cuál de estas NC está mejor redactada?",o:["No se evidencia la evaluación del cumplimiento de los requisitos legales ambientales del último año. Evidencia: matriz legal Rev. 01 sin registros de evaluación; entrevista con el responsable del SGI. Criterio: ISO 14001, 9.1.2 Evaluación del cumplimiento.","El responsable del SGI no evalúa la ley porque no le interesa. ISO 14001, 9.1.2.","No se cumple la legislación ambiental.","Se debe contratar un estudio jurídico para evaluar el cumplimiento legal. ISO 14001, 9.1.2."],w:"La correcta tiene las tres partes: qué se observó, evidencia verificable y criterio con norma y apartado. Las otras culpan a una persona, son vagas o prescriben una solución."},
+{q:"¿Cuál de estas NC está mejor redactada?",o:["La matriz de peligros no se actualizó tras incorporar la nueva bomba de alta presión. Evidencia: matriz IPER Rev. 01 de 2024; OT de mantenimiento 245 de marzo con la puesta en marcha del equipo. Criterio: ISO 45001, 6.1.2.1 Identificación de peligros.","La matriz de peligros está desactualizada y es bastante pobre.","Juan, de Seguridad, se olvidó de actualizar la matriz. ISO 45001, 6.1.2.1.","Se recomienda actualizar la matriz de peligros cada vez que hay un cambio."],w:"Describe el incumplimiento, muestra evidencia concreta y cita norma y apartado. Evitá juicios (“pobre”), nombres propios y recomendaciones."},
+{q:"¿Cuál de estas NC está mejor redactada?",o:["No se conserva evidencia del control de recepción de 3 de los 5 remitos de cemento revisados (marzo 2026). Criterio: ISO 9001, 8.4.2 Tipo y alcance del control de la provisión externa.","Recepción hace mal su trabajo.","En recepción no se controla nada. ISO 9001.","No se controlan los insumos. ISO 14001, 8.4.2."],w:"Precisa la muestra (3 de 5), el período y el apartado correcto. Las otras son juicios, generalizan o citan mal la norma."},
+{q:"Hallazgo que impacta en tres normas. ¿Cuál es la redacción más conveniente en una auditoría integrada?",o:["Un único hallazgo: no se evidencia la revisión de la eficacia de las capacitaciones de 2026 (programa anual sin evaluación; entrevista con RRHH). Criterio: ISO 9001, ISO 14001 e ISO 45001, 7.2 c).","Tres hallazgos idénticos, copiados para cada norma, sin aclarar que es el mismo problema","Uno solo, citando sólo ISO 9001 porque es la más conocida","No informarlo para no repetir"],w:"Se puede redactar uno por requisito o uno que referencie varios requisitos. Para aprovechar la integración, el hallazgo único es lo más conveniente, si así se acordó con el cliente."},
+{q:"¿Cuál de estas oportunidades de mejora está mejor redactada?",o:["Existe potencial para usar los indicadores de consumo de combustible de la flota también como dato de entrada del objetivo ambiental de reducción de emisiones.","Comprar camiones eléctricos antes de fin de año.","El encargado de flota debería trabajar mejor.","No se cumple 6.2 de ISO 14001."],w:"Una OM no es prescriptiva: describe el potencial de mejora y el auditado evalúa si la aplica. “No se cumple 6.2” es una NC, no una OM."},
+{q:"¿Cuál es la mejor manera de describir lo observado?",o:["En el depósito de químicos, 2 de 6 tambores no tenían etiqueta de identificación (observado el 4/12, junto al jefe de depósito).","El depósito es un desastre.","Me parece que el etiquetado no está bien.","Siempre hay tambores sin etiquetar."],w:"Lo observado se describe con hechos concretos, lugar, cantidad y fecha. Nada de juicios, impresiones ni generalizaciones."},
+{q:"¿Qué redacción cumple mejor con “usar la terminología local”?",o:["No se evidencia el registro de la “ATS” (análisis de trabajo seguro) de la maniobra de cementación del pozo X-12, como exige el procedimiento de Servicios de Bombeo.","No se evidencia el documento de la cláusula 8.1.2 para la eliminación de peligros.","No se evidencia la información documentada del control operacional.","Falta el papel de seguridad."],w:"Usar los nombres que usa el auditado (ATS, el pozo, el procedimiento) hace que la NC se entienda hoy y tiempo después."},
+{q:"¿Cuál de estas NC expresa el problema en el sistema y no en las personas?",o:["No se evidencia que se haya definido quién debe aprobar los cambios de proveedor de químicos (procedimiento de compras Rev. 02 sin este punto; 2 cambios en 2026 sin aprobación registrada). Criterio: ISO 9001, 8.4.1.","El comprador cambia proveedores sin pedir permiso.","El gerente de compras no controla a su equipo.","Compras hace lo que quiere."],w:"La NC apunta a la falla del sistema (falta definir la aprobación), no a la conducta de una persona."}
+];
+// b) Detectá el error
+const ERR=["Falta la evidencia que la sustente","No cita el requisito ni la norma","Es un juicio subjetivo u opinión del auditor","Apunta a una persona y no al sistema","Prescribe la solución","Es vaga: generaliza sin precisar","Cita la norma o el requisito equivocado","Lo observado no es un incumplimiento"];
+const DET=[
+{h:"No se evidencia la evaluación de la satisfacción del cliente durante 2026. Criterio: ISO 9001, 9.1.2 Satisfacción del cliente.",e:0,w:"Tiene qué se observó y el criterio, pero no dice en qué se basa la afirmación: ¿qué se revisó? ¿a quién se entrevistó?"},
+{h:"No se realizó el simulacro de derrame previsto para el segundo semestre en la base de Neuquén. Evidencia: cronograma de simulacros 2026 y entrevista con el coordinador de emergencias.",e:1,w:"Falta el criterio: qué requisito no se cumplió y de qué norma (por ejemplo, ISO 14001 e ISO 45001, 8.2)."},
+{h:"El sistema de gestión de residuos es deficiente y poco profesional. Evidencia: recorrida por el patio de residuos. Criterio: ISO 14001, 8.1.",e:2,x:[5],w:"“Deficiente y poco profesional” es una opinión. Hay que describir el hecho concreto observado."},
+{h:"El jefe de mantenimiento no cumplió con el plan de mantenimiento preventivo. Evidencia: 4 de 10 órdenes vencidas sin ejecutar. Criterio: ISO 9001, 7.1.3.",e:3,w:"Hay que expresar el problema en el SG (el plan no se cumplió), no en una persona."},
+{h:"No se evidencia la consulta a los trabajadores sobre los cambios de EPP. Evidencia: actas del comité de 2026. Criterio: ISO 45001, 5.4. Se debe instalar un buzón de sugerencias en cada base.",e:4,w:"La NC no prescribe soluciones: la acción la define el auditado."},
+{h:"En general hay problemas con los registros. Evidencia: varios registros revisados. Criterio: ISO 9001, 7.5.",e:5,x:[0,2],w:"“En general”, “problemas”, “varios”: no dice qué registro, cuántos ni qué falta. Hay que precisar."},
+{h:"No se evidencia que se haya evaluado el cumplimiento de la Ley de Residuos Peligrosos. Evidencia: matriz legal sin registros de evaluación. Criterio: ISO 9001, 9.1.2.",e:6,w:"El 9.1.2 de ISO 9001 es satisfacción del cliente. La evaluación del cumplimiento es el 9.1.2 de ISO 14001."},
+{h:"No se identificaron los aspectos ambientales de la nueva planta de lodos. Evidencia: matriz de aspectos Rev. 02 sin la planta. Criterio: ISO 45001, 6.1.2.",e:6,w:"Aspectos ambientales es el 6.1.2 de ISO 14001. El 6.1.2 de ISO 45001 son peligros y riesgos: mismo número, distinto contenido."},
+{h:"Los 5 legajos revisados tienen registrada la capacitación en manejo de químicos requerida por la matriz de competencias. Criterio: ISO 45001, 7.2. Se levanta NC.",e:7,w:"La evidencia muestra conformidad: el requisito se cumple. Un hallazgo también puede indicar conformidad."},
+{h:"Me dijeron que a veces no se usa el arnés en altura. Criterio: ISO 45001, 8.1.2.",e:0,x:[2,5],w:"“Me dijeron que a veces” no es evidencia verificable: ¿quién lo declaró, cuándo, se observó? Si hay dudas, hay que seguir investigando."},
+{h:"El área de compras trabaja con desorden y sin compromiso. Criterio: ISO 9001, 8.4.",e:2,x:[0,5],w:"Es un juicio de valor. Describí el hecho: qué proveedor, qué evaluación faltó, qué se revisó."},
+{h:"El operador Pérez no completó el check list del camión. Evidencia: check list del 3/12 en blanco. Criterio: ISO 45001, 8.1.",e:3,w:"Nombrar a una persona corre el foco del sistema. Mejor: “no se completó el check list previo al uso del camión 14 el 3/12”."},
+{h:"Tres de los 8 extintores de la base tienen la carga vencida. Evidencia: tarjetas de control vencidas en octubre, verificadas en la recorrida del 4/12.",e:1,w:"Le falta lo central: el criterio. ¿Qué requisito y de qué norma? Por ejemplo, ISO 45001, 8.2."},
+{h:"No se revisaron los objetivos del SGI. Evidencia: planilla de objetivos Rev. 02 sin seguimiento desde enero. Criterio: ISO 9001, 14001 y 45001, 6.2. Recomendamos un tablero digital de indicadores.",e:4,w:"Recomendar una herramienta concreta dentro de una NC es prescribir. Si suma, va aparte como OM no prescriptiva."},
+{h:"Hay cosas del control de documentos que no están bien. Criterio: ISO 9001, 7.5.3.",e:5,x:[0,2],w:"¿Qué cosas? ¿Qué documento, qué versión? Una NC tiene que poder entenderse tiempo después de la auditoría."},
+{h:"El procedimiento de mantenimiento define la frecuencia de calibración y los 4 instrumentos muestreados están calibrados en fecha. Criterio: ISO 9001, 7.1.5. Se registra como NC menor.",e:7,w:"Lo descripto es una conformidad, no un incumplimiento."}
+];
+// c) ¿Qué tipo de hallazgo es? (clasificación IRAM)
+const TIPO=[
+{q:"La organización no tiene ningún proceso para la evaluación del cumplimiento legal ambiental: no está considerado en el SGI.",o:["NC mayor","NC menor","Observación","Oportunidad de mejora"],w:"Un requisito completo ausente del SG, que necesita atención inmediata: NC mayor."},
+{q:"El procedimiento de calibración está implementado y funciona, pero 1 de 12 instrumentos muestreados tenía la calibración vencida hace una semana.",o:["NC menor","NC mayor","Oportunidad de mejora","Conformidad"],w:"Desviación aislada en un requisito bien desarrollado e implementado: NC menor. Según el criterio IRAM, si el desvío no compromete el desempeño, podría tratarse como observación."},
+{q:"Se cumple el requisito de comunicación interna, pero se podría aprovechar la charla diaria de seguridad para comunicar también los objetivos ambientales.",o:["Oportunidad de mejora","Observación","NC menor","NC mayor"],w:"Se cumple el requisito y existe potencial de mejora: OM. La organización evalúa si la aplica."},
+{q:"Muchas NC menores al mismo requisito de control de documentos, en casi todos los sectores auditados.",o:["Podrían dar lugar a una NC mayor por implementación pobre del requisito","Siguen siendo sólo NC menores","Es una oportunidad de mejora","No se informan"],w:"Muchas NC menores a un mismo requisito pueden evidenciar un requisito pobremente implementado: NC mayor."},
+{q:"Según la clasificación de IRAM, un desvío parcial y no sistemático de un requisito que está implementado y no compromete de manera importante el desempeño del SG es…",o:["Observación","NC mayor","Oportunidad de mejora","Conformidad"],w:"Observación: hay evidencia de implementación, pero se detectan desvíos no sistemáticos."},
+{q:"En la mayoría de los procesos auditados, la evidencia muestra que se cumplen los requisitos. ¿Qué indican esos hallazgos?",o:["Conformidad","No conformidad","Observación","Nada: sólo se informan las NC"],w:"Un hallazgo puede indicar conformidad o no conformidad. Habitualmente la mayoría indican conformidad."}
+];
+// d) Armá la NC
+const LAB=["Qué se observó","Evidencia","Criterio"];
+const NC=[
+ {t:"una NC de emergencias",f:["No se realizó el simulacro de respuesta ante derrames previsto para 2026 en la base de operaciones.","Cronograma de simulacros 2026 sin registro de ejecución; entrevista con el coordinador de emergencias.","ISO 14001 e ISO 45001, 8.2 Preparación y respuesta ante emergencias."]},
+ {t:"una NC de proveedores",f:["No se evaluó el desempeño de proveedores críticos de químicos durante 2026.","Lista de proveedores Rev. 01: 3 de 4 proveedores críticos sin evaluación registrada.","ISO 9001, 8.4.1 Control de los procesos, productos y servicios suministrados externamente."]},
+ {t:"una NC de residuos",f:["Los residuos peligrosos del taller se almacenan mezclados con residuos asimilables a domiciliarios.","Observación en el patio de residuos el 4/12; inventario de residuos Rev. 02.","ISO 14001, 8.1 Planificación y control operacional; procedimiento de Gestión de Residuos Rev. 01."]},
+ {t:"una NC de cambios",f:["No se evaluaron los riesgos SST antes de modificar el circuito de carga de cemento.","Orden de cambio 17/2026 sin análisis de riesgos; matriz IPER sin actualizar.","ISO 45001, 8.1.3 Gestión del cambio."]},
+ {t:"una NC de competencia",f:["No se conserva información documentada que demuestre la competencia de parte de los choferes de equipos pesados.","De 6 legajos revisados en RRHH, 2 no tienen el curso de manejo defensivo que exige la Política de Conducción Vehicular.","ISO 9001 e ISO 45001, 7.2 Competencia."]}
+];
+
+const $=s=>document.querySelector(s);
+const sh=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const RT="Texto de apoyo SGI-04, Redacción de los hallazgos";
+let G=null,timer=null,nombre="";
+try{nombre=localStorage.getItem("sgi-r3-nombre")||""}catch(e){}
+
+function mk(q,s){const a=q.a??0, order=q.vf?[0,1]:sh(q.o.map((_,i)=>i));return {k:"q",s,q,order,ans:order.indexOf(a)}}
+function build(){
+  const items=[];
+  ST.forEach((_,s)=>{ if(s<7) sh(B.filter(q=>q.s===s)).slice(0,PICK[s]).forEach(q=>items.push(mk(q,s))) });
+  // estación 8: redacción reforzada (5 desafíos)
+  const best=sh(BEST)[0], dets=sh(DET).slice(0,2), tipo=sh(TIPO)[0], nc=sh(NC)[0];
+  items.push(mk({...best,r:RT,tag:"Elegí la mejor redacción"},7));
+  dets.forEach(d=>{
+    const pool=sh(ERR.map((_,i)=>i).filter(i=>i!==d.e&&!(d.x||[]).includes(i))).slice(0,3);
+    items.push(mk({tag:"Detectá el error",h:d.h,q:"¿Cuál es el principal problema de esta redacción?",o:[ERR[d.e],...pool.map(i=>ERR[i])],w:d.w,r:RT},7));
+  });
+  items.push({k:"nc",s:7,n:nc,order:sh([0,1,2])});
+  items.push(mk({tag:"¿Qué tipo de hallazgo es?",h:tipo.q,q:"¿Cómo lo clasificás?",o:tipo.o,w:tipo.w,r:RT+" (tipos y graduación)"},7));
+  return items;
+}
+function route(){
+  $("#route").innerHTML=ST.map((st,i)=>{
+    const cur=G&&G.i<G.items.length&&G.items[G.i].s===i, done=G&&G.items.filter(x=>x.s===i).every(x=>x.done);
+    return `<span class="st ${cur?"on":""} ${done&&!cur?"done":""}">${i+1}. ${st.n}</span>`}).join("");
+}
+function tick(){if(!G)return;const t=Math.floor((Date.now()-G.t0)/1000);$("#clock").textContent=Math.floor(t/60)+":"+String(t%60).padStart(2,"0")}
+function pts(){return Math.round(G.items.reduce((a,x)=>a+(x.sc||0),0)/G.items.length*100)}
+
+function intro(){
+  G=null;clearInterval(timer);$("#stats").hidden=true;route();
+  $("#card").innerHTML=`<div class="intro" style="display:grid;gap:16px">
+  <h2>Repaso del día en 10 minutos</h2>
+  <p style="margin:0">Jugás solo/a, desde el celu o la compu. Son <b>15 desafíos</b> en 8 estaciones: principios, evidencia y criterio, riesgos y programa, auditoría integrada, etapas, alcance y métodos, preparación y plan y, al final, un tramo reforzado de <b>redacción de hallazgos</b>.</p>
+  <ul><li>Cada respuesta te muestra al toque por qué es correcta y de qué slide sale.</li>
+  <li>En redacción vas a <b>elegir la mejor redacción</b>, <b>detectar el error</b> de una NC mal escrita, <b>armar una NC</b> y <b>clasificar un hallazgo</b>.</li>
+  <li>Cada partida sortea preguntas distintas y mezcla las opciones: podés jugar varias veces.</li>
+  <li>Al final ves tu puntaje sobre 100 y qué repasar.</li></ul>
+  <label class="nm">Tu nombre (opcional, para la captura final)<input type="text" id="nm" maxlength="40" value="${esc(nombre)}" autocomplete="name"></label>
+  <div class="bar"><button class="btn" id="go">Empezar ▶</button></div></div>`;
+  $("#go").onclick=()=>{nombre=$("#nm").value.trim();try{localStorage.setItem("sgi-r3-nombre",nombre)}catch(e){}start()};
+}
+function start(){
+  G={items:build(),i:0,t0:Date.now()};$("#stats").hidden=false;$("#pts").textContent=0;
+  clearInterval(timer);timer=setInterval(tick,1000);tick();show();
+}
+function head(it){
+  const st=ST[it.s], tg=it.k==="nc"?"Armá la NC":it.q.tag;
+  return `<div class="meta"><span class="sign" style="background:${st.c}">Estación ${it.s+1} · ${st.n}</span>${tg?`<span class="kind">${tg}</span>`:""}<span>Desafío ${G.i+1} de ${G.items.length}</span></div>`;
+}
+function foot(){return `<div class="bar"><div class="prog" aria-hidden="true"><i style="width:${G.i/G.items.length*100}%"></i></div><button class="btn" id="next" hidden>${G.i+1<G.items.length?"Siguiente ▶":"Ver resultado ▶"}</button></div>`}
+function show(){
+  route();const it=G.items[G.i];
+  if(it.k==="nc")return showNC(it);
+  const q=it.q, keys=["1","2","3","4"];
+  const lead=q.vf?`<p class="q">¿Verdadero o falso?<small>${esc(q.q)}</small></p>`:`<p class="q">${esc(q.q)}</p>`;
+  const box=q.h?`<blockquote class="hz">${esc(q.h)}</blockquote>`:"";
+  const long=q.o.some(o=>o.length>110);
+  $("#card").innerHTML=head(it)+box+lead+`<div class="opts ${q.vf?"vf":""} ${long?"one":""}">${it.order.map((oi,k)=>`<button class="opt" data-k="${q.vf?(oi?"F":"V"):keys[k]}" data-i="${k}">${esc(q.o[oi])}</button>`).join("")}</div><div id="fbx"></div>`+foot();
+  document.querySelectorAll(".opt").forEach(b=>b.onclick=()=>answer(+b.dataset.i));
+  window.scrollTo({top:0});
+}
+function answer(k){
+  const it=G.items[G.i];if(it.done)return;it.done=true;
+  const ok=k===it.ans;it.sc=ok?1:0;
+  document.querySelectorAll(".opt").forEach((b,i)=>{b.disabled=true;if(i===it.ans)b.classList.add("right");else if(i===k)b.classList.add("wrong");else b.classList.add("dim")});
+  fb(ok,it.q.w,it.q.r);
+}
+function fb(ok,w,r,title){
+  $("#fbx").innerHTML=`<div class="fb ${ok?"":"bad"}"><h3>${title||(ok?"¡Bien!":"No era esa")}</h3><p>${esc(w)}</p><small>Fuente: ${esc(r)}</small></div>`;
+  $("#pts").textContent=pts();
+  const n=$("#next");n.hidden=false;n.onclick=next;n.focus({preventScroll:true});
+  $("#fbx").scrollIntoView({behavior:"smooth",block:"nearest"});
+}
+function showNC(it){
+  it.sel=[null,null,null];
+  $("#card").innerHTML=head(it)+`<p class="q">Armá la NC: marcá qué es cada parte<small>Esta es ${it.n.t} de ejemplo, partida en tres. Para cada fragmento elegí si es lo que se observó (el incumplimiento), la evidencia o el criterio.</small></p>
+  <div style="display:grid;gap:10px">${it.order.map((fi,p)=>`<div class="frag" id="fr${p}"><p>${esc(it.n.f[fi])}</p><div class="tags" role="group" aria-label="Tipo de fragmento">${LAB.map((l,li)=>`<button class="tag" aria-pressed="false" data-p="${p}" data-l="${li}">${l}</button>`).join("")}</div><div class="fix" hidden></div></div>`).join("")}</div>
+  <div class="bar"><button class="btn" id="chk" disabled>Comprobar</button></div><div id="fbx"></div>`+foot();
+  document.querySelectorAll(".tag").forEach(b=>b.onclick=()=>{
+    if(it.done)return;const p=+b.dataset.p,l=+b.dataset.l;it.sel[p]=l;
+    document.querySelectorAll(`.tag[data-p="${p}"]`).forEach(x=>x.setAttribute("aria-pressed",x===b?"true":"false"));
+    $("#chk").disabled=it.sel.some(x=>x===null);
+  });
+  $("#chk").onclick=()=>{
+    if(it.done)return;it.done=true;let c=0;
+    it.order.forEach((fi,p)=>{const ok=it.sel[p]===fi;c+=ok;const el=$("#fr"+p);el.classList.add(ok?"right":"wrong");
+      if(!ok){const f=el.querySelector(".fix");f.hidden=false;f.textContent="Era: "+LAB[fi]}});
+    document.querySelectorAll(".tag").forEach(x=>x.disabled=true);$("#chk").hidden=true;
+    it.sc=c/3;
+    fb(c===3,"Una NC bien redactada tiene tres partes: qué se observó (el incumplimiento), en qué evidencia se sustenta y el criterio, es decir, qué requisito no se cumplió y de qué norma.",RT,c===3?"¡NC armada!":`${c} de 3 bien`);
+  };
+  window.scrollTo({top:0});
+}
+function next(){G.i++;if(G.i<G.items.length)show();else end()}
+function end(){
+  clearInterval(timer);tick();route();const p=pts();
+  const v=p>=85?"¡Excelente! Tenés los conceptos del día bien firmes.":p>=60?"Bien. Repasá los temas de abajo para afinar.":"Conviene volver a los slides de abajo antes de la próxima clase.";
+  const rows=ST.map((st,s)=>{const xs=G.items.filter(x=>x.s===s);const sc=xs.reduce((a,x)=>a+x.sc,0)/xs.length;return `<div class="row"><span>${s+1}. ${st.n}</span><div class="prog"><i style="width:${sc*100}%;background:${st.c}"></i></div><span>${Math.round(sc*100)}%</span></div>`}).join("");
+  const cut=t=>t.length>110?t.slice(0,107)+"…":t;
+  const miss=G.items.filter(x=>x.sc<1).map(x=>x.k==="nc"?`<li><b>Armá la NC</b> <small>· ${RT}</small></li>`:`<li>${x.q.tag?"<b>"+esc(x.q.tag)+":</b> ":""}${esc(cut(x.q.h||x.q.q))} <small>· ${esc(x.q.r)}</small></li>`).join("");
+  $("#card").innerHTML=`<div class="end" style="display:grid;gap:18px">
+   <div class="meta"><span class="sign" style="background:#141414">Resultado${nombre?" · "+esc(nombre):""}</span><span>Tiempo: ${$("#clock").textContent}</span></div>
+   <div style="display:flex;flex-wrap:wrap;gap:8px 24px;align-items:end"><div class="big">${p}<span style="font-size:.4em">/100</span></div><p class="verdict" style="margin:0;flex:1 1 260px">${v}</p></div>
+   <div class="rows">${rows}</div>
+   ${miss?`<div><h2 style="font-size:26px;margin-bottom:8px">Para repasar</h2><ul class="miss">${miss}</ul></div>`:""}
+   <div class="takeaway"><h3>Checklist antes de dar por cerrada una NC</h3><ol>
+    <li><b>¿Dice qué se observó?</b> Un hecho concreto: dónde, cuándo, cuántos casos de la muestra.</li>
+    <li><b>¿Tiene evidencia verificable?</b> Registro, observación o declaración de hecho. “Me dijeron” o “en general” no alcanza: si hay dudas, seguí investigando.</li>
+    <li><b>¿Cita el criterio?</b> Norma y apartado (o el procedimiento propio). Ojo con los números repetidos: el 6.1.2 y el 9.1.2 cambian según la norma.</li>
+    <li><b>¿Es objetiva?</b> Sin adjetivos ni opiniones (“deficiente”, “desprolijo”).</li>
+    <li><b>¿Habla del sistema y no de las personas?</b> Sin nombres ni culpas.</li>
+    <li><b>¿Evita prescribir?</b> La acción la define el auditado. Si querés sugerir, redactá una OM aparte, no prescriptiva.</li>
+    <li><b>¿Se entiende sola y en el idioma del auditado?</b> Terminología local, clara hoy y dentro de seis meses.</li>
+    <li><b>En auditorías integradas,</b> un único hallazgo que referencie los requisitos de cada norma, si así se acordó.</li>
+    <li><b>¿Está bien clasificada?</b> NC mayor (requisito ausente), NC menor (desvío aislado), observación u OM.</li></ol></div>
+   <div class="bar"><button class="btn" id="again">Jugar otra vez (otras preguntas)</button><button class="btn ghost" id="home">Inicio</button></div></div>`;
+  $("#again").onclick=start;$("#home").onclick=intro;window.scrollTo({top:0,behavior:"smooth"});
+}
+document.addEventListener("keydown",e=>{
+  if(!G||e.target.tagName==="INPUT")return;const it=G.items[G.i];if(!it)return;
+  if(e.key==="Enter"&&it.done){const n=$("#next");if(n&&!n.hidden){e.preventDefault();next()}return}
+  if(it.k==="q"&&!it.done){const k=+e.key-1;if(k>=0&&k<it.order.length){e.preventDefault();answer(k)}}
+});
+intro();
+</script>
+</body></html>
