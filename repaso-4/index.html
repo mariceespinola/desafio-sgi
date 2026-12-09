@@ -1,0 +1,376 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Desafío SGI · Repaso 4</title>
+<meta name="description" content="Juego individual de repaso SGI-04: reuniones y lista de verificación, enfoque a procesos, equipo auditor, roles, reunión de apertura y redacción de hallazgos.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Barlow:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f4f4f1;--card:#fff;--ink:#141414;--mute:#5b5d60;--line:#d9d9d4;--yel:#ffc400;--blue:#0057b8;--green:#00843d;--red:#c8231a;--ok:#e3f4ea;--bad:#fbe4e2;--chip:#ecebe6}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121314;--card:#1d1f21;--ink:#f1f1ee;--mute:#a9abae;--line:#34373a;--ok:#173726;--bad:#3e1a17;--chip:#2a2c2f}}
+:root[data-theme="dark"]{--bg:#121314;--card:#1d1f21;--ink:#f1f1ee;--mute:#a9abae;--line:#34373a;--ok:#173726;--bad:#3e1a17;--chip:#2a2c2f}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font:17px/1.5 Barlow,system-ui,sans-serif;margin:0;overflow-x:clip}
+.wrap{max-width:980px;margin:0 auto;padding-left:max(16px,4vw,env(safe-area-inset-left));padding-right:max(16px,4vw,env(safe-area-inset-right))}
+header{background:var(--yel);color:#141414;padding-top:env(safe-area-inset-top)}
+header::after{content:"";display:block;height:10px;background:repeating-linear-gradient(-45deg,#141414 0 14px,var(--yel) 14px 28px)}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;padding-block:14px}
+h1{font:800 clamp(28px,4.4vw,42px)/1 "Barlow Condensed",sans-serif;margin:0}
+.sub{font-weight:600;font-size:15px;margin-top:2px}
+.stats{margin-left:auto;display:flex;gap:8px}
+.pill{background:#fff;color:#141414;border:2px solid #141414;border-radius:8px;padding:4px 12px;font-weight:700;display:flex;gap:6px;align-items:baseline}
+.pill b{font:800 24px/1 "Barlow Condensed";font-variant-numeric:tabular-nums}
+.route{display:flex;gap:6px;flex-wrap:wrap;padding-bottom:12px}
+.st{font:600 14px/1 "Barlow Condensed";padding:6px 9px;border-radius:5px;border:2px solid #141414;white-space:nowrap}
+.st.on{background:#141414;color:var(--yel)}
+.st.done{opacity:.45}
+main{padding-block:20px 40px}
+.card{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:clamp(18px,3vw,32px);display:grid;gap:18px}
+.meta{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;color:var(--mute);font-weight:600;font-size:15px}
+.sign{display:inline-flex;align-items:center;gap:8px;color:#fff;font:800 19px/1 "Barlow Condensed";padding:7px 12px;border-radius:6px}
+.q{font:700 clamp(21px,2.8vw,30px)/1.22 Barlow,sans-serif;margin:0}
+.q small{display:block;font-weight:600;font-size:16px;color:var(--mute);margin-top:6px}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.opts.vf{grid-template-columns:repeat(2,minmax(0,1fr));max-width:520px}
+.opt{font:600 17px/1.3 Barlow;text-align:left;padding:14px 16px 14px 56px;min-height:64px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;position:relative}
+.opt::before{content:attr(data-k);position:absolute;left:12px;top:50%;translate:0 -50%;width:32px;height:32px;border-radius:6px;background:#141414;color:var(--yel);font:800 20px/32px "Barlow Condensed";text-align:center}
+.opt:hover:not(:disabled){border-color:var(--ink)}
+.opt:focus-visible,.btn:focus-visible,.tag:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.opt:disabled{cursor:default}
+.opt.right{background:var(--ok);border-color:var(--green)}
+.opt.right::before{background:var(--green);color:#fff;content:"✓"}
+.opt.wrong{background:var(--bad);border-color:var(--red)}
+.opt.wrong::before{background:var(--red);color:#fff;content:"✗"}
+.opt.dim{opacity:.5}
+.frag{border:2px solid var(--line);border-radius:10px;padding:14px 16px;display:grid;gap:10px;background:var(--bg)}
+.frag p{margin:0;font-weight:600}
+.frag.right{border-color:var(--green);background:var(--ok)}
+.frag.wrong{border-color:var(--red);background:var(--bad)}
+.tags{display:flex;flex-wrap:wrap;gap:8px}
+.tag{font:700 15px/1 Barlow;padding:10px 12px;border-radius:999px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;min-height:40px}
+.tag[aria-pressed="true"]{background:#141414;color:var(--yel);border-color:#141414}
+.tag:disabled{cursor:default}
+.fix{font-size:15px;font-weight:700;color:var(--green)}
+.fb{border-left:8px solid var(--green);background:var(--ok);border-radius:8px;padding:14px 18px;display:grid;gap:6px}
+.fb.bad{border-color:var(--red);background:var(--bad)}
+.fb h3{margin:0;font:800 26px/1 "Barlow Condensed"}
+.fb p{margin:0;max-width:75ch}
+.fb small{color:var(--mute);font-size:14px}
+.bar{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.btn{font:800 20px/1 "Barlow Condensed";padding:14px 22px;border-radius:8px;border:2px solid #141414;background:var(--yel);color:#141414;cursor:pointer;min-height:48px}
+.btn:disabled{opacity:.45;cursor:default}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.prog{flex:1;height:10px;background:var(--line);border-radius:5px;overflow:hidden;min-width:100px}
+.prog i{display:block;height:100%;background:var(--ink);transition:width .3s}
+.intro h2,.end h2{font:800 clamp(30px,4vw,44px)/1 "Barlow Condensed";margin:0}
+.intro ul{margin:0;padding-left:20px}
+.intro li{margin:4px 0}
+label.nm{display:grid;gap:6px;font-weight:700;max-width:420px}
+input[type=text]{font:600 18px Barlow;padding:12px 14px;border-radius:8px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
+.big{font:800 clamp(64px,12vw,110px)/.9 "Barlow Condensed";font-variant-numeric:tabular-nums}
+.verdict{font:700 22px/1.25 Barlow}
+.rows{display:grid;gap:8px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) 120px 48px;gap:10px;align-items:center;font-weight:600}
+.row .prog{min-width:0}
+.row span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.takeaway{border:3px solid #141414;border-radius:12px;overflow:hidden}
+.takeaway h3{margin:0;background:var(--yel);color:#141414;font:800 24px/1 "Barlow Condensed";padding:12px 16px}
+.takeaway ol{margin:0;padding:14px 16px 14px 38px;display:grid;gap:6px}
+.miss{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.miss li{border-left:5px solid var(--red);padding:6px 12px;background:var(--bg);border-radius:6px}
+.hint{color:var(--mute);font-size:14px;margin-top:14px}
+@media (max-width:640px){.st:not(.on){display:none}.opts,.opts.vf{grid-template-columns:minmax(0,1fr)}.stats{margin-left:0}.row{grid-template-columns:minmax(0,1fr) 70px 44px}}
+.hz{margin:0;border-left:8px solid #141414;background:var(--bg);border-radius:8px;padding:14px 18px;font:600 18px/1.45 Barlow;font-style:italic}
+.kind{background:var(--yel);color:#141414;font:800 16px/1 "Barlow Condensed";padding:6px 10px;border-radius:6px;text-transform:uppercase;letter-spacing:.03em}
+.opts.one{grid-template-columns:minmax(0,1fr)}
+</style></head>
+
+<body>
+<header><div class="wrap">
+  <div class="top">
+    <div><h1>Desafío SGI · Repaso 4</h1><div class="sub">Slides 91–104 y redacción de hallazgos · SGI-04</div></div>
+    <div class="stats" id="stats" hidden><div class="pill">Puntos <b id="pts">0</b></div><div class="pill">⏱ <b id="clock">0:00</b></div></div>
+  </div>
+  <nav class="route" id="route" aria-label="Estaciones"></nav>
+</div></header>
+<main class="wrap"><div class="card" id="card" aria-live="polite"></div>
+<p class="hint">Atajos en computadora: teclas 1 a 4 para responder, Enter para seguir. Cada partida sortea preguntas distintas.</p></main>
+<script>
+const ST=[
+ {n:"Reuniones y lista de verificación",c:"#0057b8",s:"Slides 91 y 92"},
+ {n:"Enfoque a procesos y mirada integral",c:"#00843d",s:"Slides 93 a 95"},
+ {n:"Equipo auditor",c:"#5a3fb0",s:"Slides 96 a 98"},
+ {n:"Roles en la auditoría",c:"#c8231a",s:"Slides 99 y 100"},
+ {n:"Apertura y realización",c:"#007a7a",s:"Slides 101 a 104"},
+ {n:"Redacción de hallazgos",c:"#141414",s:"Texto de apoyo SGI-04"}
+];
+const PICK=[2,2,2,2,2,0]; // la estación 6 se arma aparte
+const V="Verdadero",F="Falso";
+const B=[
+// 0 Reuniones y LV (91-92)
+{s:0,q:"¿Qué tres tipos de reuniones hay que prever en el plan de auditoría?",o:["Apertura, reuniones del equipo auditor y cierre","Apertura, cierre y revisión por la dirección","Sólo apertura y cierre","Apertura, almuerzo de trabajo y cierre"],w:"El plan prevé la reunión de apertura con los referentes del auditado, las reuniones del equipo auditor durante la auditoría y la reunión de cierre.",r:"Slide 91"},
+{s:0,q:"¿Para qué sirven las reuniones del equipo auditor durante la auditoría?",o:["Para analizar resultados parciales, evaluar el cumplimiento del plan y preparar la reunión de cierre","Para presentar los hallazgos a la alta dirección del auditado","Para que el auditado apele las NC","Para redactar el programa de auditorías del año siguiente"],w:"Las reuniones del equipo sirven para analizar resultados parciales, evaluar cómo viene el plan y preparar el cierre.",r:"Slide 91"},
+{s:0,q:"¿Por qué las reuniones del equipo auditor son fundamentales en una auditoría integrada?",o:["Porque un hallazgo de un auditor puede afectar requisitos que está mirando otro","Porque así se evita la reunión de cierre","Porque el auditado tiene que estar presente","Porque reemplazan a la lista de verificación"],w:"En una auditoría integrada, lo que encuentra un auditor en calidad puede impactar en ambiente o SST. Hay que ponerlo en común.",r:"Slide 91 (notas)"},
+{s:0,vf:1,q:"“Las reuniones del equipo auditor suelen olvidarse en la agenda y después faltan tiempos.”",o:[V,F],w:"Verdadero. Por eso conviene dejarlas agendadas en el plan desde el principio.",r:"Slide 91 (notas)"},
+{s:0,q:"¿Qué define la lista de verificación?",o:["La secuencia de acciones de búsqueda de evidencias, los requisitos ISO y los temas a verificar","Las NC que se van a levantar","Los honorarios del equipo auditor","El alcance de la certificación"],w:"La LV define la secuencia de búsqueda de evidencias, los requisitos ISO y los temas de interés a verificar.",r:"Slide 92"},
+{s:0,q:"En plena entrevista aparece información nueva que no estaba en la lista de verificación. ¿Qué hacés?",o:["Ajusto la secuencia y los métodos: la LV es flexible, no restrictiva","La ignoro: si no está en la LV no se audita","Suspendo la auditoría y rehago la LV","La anoto para la auditoría del año que viene"],w:"La LV tiene que ser flexible. Las secuencias y métodos pueden cambiar ante nueva información recopilada en la auditoría.",r:"Slide 92"},
+{s:0,q:"¿Cuál de estos NO es un beneficio de la lista de verificación?",o:["Evita tener que tomar muestras","Muestra el profesionalismo del auditor","Mantiene el ritmo y la continuidad de la auditoría","Queda como registro histórico (toma de notas)"],w:"La LV no reemplaza el muestreo: el slide dice “muestreo cuando sea necesario”. Los otros beneficios sí figuran.",r:"Slide 92"},
+{s:0,vf:1,q:"“Un auditor con mucha experiencia puede prescindir de la lista de verificación.”",o:[F,V],a:0,w:"Falso. El tiempo de preparación de la LV influye en la eficacia y el valor agregado de la auditoría, tenga el auditor la experiencia que tenga.",r:"Slide 92 · Texto de apoyo, Listas de verificación"},
+{s:0,q:"¿Por qué la lista de verificación es una lista de acciones de búsqueda y no sólo de preguntas?",o:["Porque además de entrevistar hay que observar actividades y revisar información documentada","Porque las preguntas están prohibidas en una auditoría","Porque la completa el auditado","Porque sólo sirve para auditorías remotas"],w:"La LV ayuda a recopilar distintos tipos de evidencias: entrevistas, observación de actividades y revisión de documentos y registros.",r:"Texto de apoyo, Listas de verificación"},
+{s:0,q:"Usar la LV como “registro histórico” significa…",o:["Anotar ahí las conclusiones de cada búsqueda y advertencias para el próximo auditor","Tildar cada ítem sin escribir nada más","Guardarla sin usar para la próxima auditoría","Entregarla al auditado como informe"],w:"La LV no es para poner tildes: se registran las conclusiones y sugerencias para la próxima auditoría.",r:"Slide 92 · Texto de apoyo"},
+// 1 Enfoque a procesos y mirada integral (93-95)
+{s:1,q:"Al auditar con enfoque a procesos, ¿qué pregunta tenés que hacerte siempre?",o:["¿Qué impacto tiene sobre la calidad, el medioambiente y la SST?","¿Cuántas personas trabajan en el proceso?","¿Cuánto cuesta el proceso?","¿Quién es el responsable que tiene la culpa?"],w:"Es la pregunta que encabeza el slide 93 y que da la mirada integral.",r:"Slide 93"},
+{s:1,q:"¿Cuál de estos elementos NO aparece en el enfoque a procesos del slide 93?",o:["Organigrama de la empresa","Entradas y salidas","Indicadores de eficacia","Control operativo"],w:"El slide recorre entradas y salidas, control operativo, objetivos, seguimiento y medición, indicadores de eficacia y mejora.",r:"Slide 93"},
+{s:1,q:"¿Cómo se evita duplicar actividades de auditoría en un SGI?",o:["Agrupando requisitos similares de las distintas normas y coordinando las LV","Auditando cada norma en una semana distinta","Usando un auditor por norma sin que hablen entre sí","Auditando sólo ISO 9001 y dando por cubiertas las demás"],w:"Mirada integral: agrupar requisitos similares y coordinar acciones de búsqueda y contenido de las LV.",r:"Slide 93"},
+{s:1,q:"El formato de LV del ejemplo tiene tres columnas. ¿Cuáles?",o:["Requisito ISO, acción de búsqueda de evidencias y evidencia esperada","Requisito, NC y acción correctiva","Proceso, responsable y fecha","Pregunta, respuesta y firma del auditado"],w:"Requisito ISO, acción de búsqueda y evidencia esperada. Escribir la evidencia esperada obliga a pensar antes qué se va a pedir.",r:"Slide 93"},
+{s:1,q:"¿Qué ganás al completar la columna “evidencia esperada” en la LV?",o:["Pensar de antemano qué vas a pedir y comparar mejor lo que encontrás","Ya tener redactadas las NC antes de ir","No tener que entrevistar a nadie","Cumplir un trámite del organismo certificador"],w:"Anticipar la evidencia esperada orienta la búsqueda y facilita la comparación con el criterio.",r:"Slide 93 (notas)"},
+{s:1,q:"Según el slide 94, en la etapa de planificación del proceso la organización identifica y planifica acciones para abordar…",o:["Requisitos del producto/servicio, aspectos ambientales, peligros SST, requisitos legales, de partes interesadas y riesgos y oportunidades","Sólo los requisitos del cliente","Sólo los peligros y riesgos SST","Los hallazgos de la auditoría anterior y nada más"],w:"El gráfico integra los seis elementos de planificación y además fija objetivos y planifica acciones para lograrlos.",r:"Slide 94"},
+{s:1,q:"Como auditor, ¿qué hacés con un proceso según el enfoque del slide 94?",o:["Lo recorrés con el ciclo PHVA completo, verificando que lo planificado se refleje en la operación real","Revisás sólo el procedimiento escrito","Mirás sólo los indicadores del último mes","Auditás sólo la etapa “Hacer”"],w:"Se toma un proceso y se lo recorre de punta a punta con el PHVA, chequeando que la planificación se vea en la operación.",r:"Slide 94 (notas)"},
+{s:1,q:"Ejemplo de soldadura: ¿qué verificás desde CALIDAD?",o:["Las especificaciones del procedimiento y la calificación del soldador","Los humos y el consumo de energía","La exposición a radiación y quemaduras","Los residuos de electrodos"],w:"Calidad: especificaciones del procedimiento y calificación del soldador. Humos y energía son de ambiente; radiación y quemaduras, de SST.",r:"Slide 95"},
+{s:1,q:"Ejemplo de soldadura: ¿qué verificás desde AMBIENTE?",o:["Los humos, los residuos y el consumo de energía","La calificación del soldador","Las quemaduras y el riesgo de incendio","El cumplimiento del plazo de entrega"],w:"Ambiente: humos, residuos y consumo de energía.",r:"Slide 95"},
+{s:1,q:"Ejemplo de soldadura: ¿qué verificás desde SST?",o:["Exposición a humos, radiación, quemaduras, riesgo de incendio y elementos de protección","Las especificaciones del procedimiento","El consumo de energía","La satisfacción del cliente"],w:"SST: exposición a humos, radiación, quemaduras, riesgo de incendio y EPP.",r:"Slide 95"},
+{s:1,q:"En la soldadura cambian el material. ¿Cuál es la pregunta integrada que agrega valor?",o:["¿Se reevaluaron los controles de calidad, los aspectos ambientales y los peligros SST?","¿Quién autorizó la compra?","¿Cuánto más caro salió el material nuevo?","¿El soldador está de acuerdo con el cambio?"],w:"Ante un desvío o cambio: ¿cómo se detecta, qué se hace y se reevaluaron calidad, aspectos y peligros? Esa es la mirada integrada.",r:"Slide 95 (notas)"},
+// 2 Equipo auditor (96-98)
+{s:2,q:"¿Qué tiene que tener el equipo auditor en su conjunto?",o:["Todas las competencias necesarias para lograr el objetivo de la auditoría integrada","Un auditor por cada norma, sin importar la competencia","Al menos un abogado","Sólo auditores con más de diez años de experiencia"],w:"El equipo, en conjunto, debe tener representadas todas las competencias necesarias para el objetivo de la auditoría integrada.",r:"Slide 97"},
+{s:2,q:"¿Cuál de estas áreas de conocimiento NO figura en el slide 97?",o:["Contabilidad de costos","Principios, procesos y métodos de auditoría","Enfoques y normas de SG","Herramientas de gestión (FODA, evaluación de impactos, tratamiento de riesgos SST)"],w:"El slide pide principios y métodos de auditoría, normas de SG, cada disciplina y herramientas de gestión, con visión holística y sistémica.",r:"Slide 97"},
+{s:2,q:"Un auditor de calidad tiene que evaluar una planta de tratamiento de efluentes y no conoce el proceso. ¿Qué corresponde?",o:["Reconocer el límite de su competencia y sumar un experto técnico","Auditarla igual para no demorar","Saltear la planta y no decir nada","Pedirle al auditado que se autoevalúe"],w:"Cada auditor tiene que reconocer los límites de su competencia. Cuando no alcanza, se suma un experto técnico.",r:"Slide 97"},
+{s:2,q:"El FODA, la evaluación de impactos ambientales y el tratamiento de riesgos SST son ejemplos de…",o:["Herramientas de gestión","Principios de auditoría","Atributos personales","Criterios de auditoría"],w:"El slide los ubica como herramientas de gestión que el equipo auditor tiene que conocer.",r:"Slide 97"},
+{s:2,q:"¿Qué visión se espera del equipo auditor en una auditoría integrada?",o:["Holística y sistémica","Sólo técnica, por disciplina","Contable y financiera","Centrada en las personas que fallan"],w:"El slide pide visión holística y sistémica para ver el SGI como un todo.",r:"Slide 97"},
+{s:2,q:"El auditado discute un hallazgo con vehemencia. El auditor escucha, mantiene la calma y explica la evidencia con respeto. ¿Qué atributos muestra?",o:["Diplomático y seguro de sí mismo","Tenaz y versátil","Puntual y perceptivo","Abierto a las diferencias culturales"],w:"Tacto para tratar con las personas (diplomático) y firmeza en su postura basada en evidencia (seguro de sí mismo).",r:"Slide 98"},
+{s:2,q:"El auditor nota que el operador mira de reojo al supervisor antes de cada respuesta y decide profundizar. ¿Qué atributo muestra?",o:["Perceptivo","Puntual","Ético","Colaborador"],w:"Perceptivo: consciente de la situación y capaz de entenderla, leyendo más allá de lo que se dice.",r:"Slide 98"},
+{s:2,q:"El auditor no encuentra los registros, pero persiste por otros caminos hasta confirmar o descartar el hallazgo. ¿Qué atributo muestra?",o:["Tenaz","Amable y paciente","Versátil","Diplomático"],w:"Tenaz: persistente y orientado a lograr los objetivos.",r:"Slide 98"},
+{s:2,q:"Cambian el horario de una entrevista a último momento y el auditor reorganiza su agenda sin problema. ¿Qué atributo muestra?",o:["Versátil","Tenaz","Ético","Decidido"],w:"Versátil: capaz de adaptarse a situaciones diferentes.",r:"Slide 98"},
+{s:2,q:"El auditado le ofrece al auditor un regalo costoso “por la buena onda”. El auditor lo rechaza. ¿Qué atributo muestra?",o:["Ético","Asertivo","Empático","Observador"],w:"Ético: justo, veraz, sincero, honesto y discreto.",r:"Slide 98"},
+{s:2,q:"Con la evidencia ya analizada, el auditor llega a una conclusión a tiempo, sin dar más vueltas. ¿Qué atributo muestra?",o:["Decidido","Abierto a la mejora","Puntual","Perceptivo"],w:"Decidido: llega a conclusiones oportunas basadas en razonamiento lógico y análisis.",r:"Slide 98"},
+{s:2,q:"¿Cuáles de estos atributos NO están en ISO 19011 y el slide los suma desde la práctica?",o:["Puntual, amable y paciente, asertivo y empático","Ético, diplomático y observador","Tenaz, decidido y versátil","Perceptivo, colaborador y de mentalidad abierta"],w:"La práctica agrega puntual, amable y paciente, asertivo y empático a los de la norma.",r:"Slide 98 (notas)"},
+// 3 Roles (99-100)
+{s:3,q:"¿A quién le corresponde efectuar cambios al plan de auditoría?",o:["Al auditor líder, de común acuerdo con el auditado","Al guía","Al experto técnico","A cada auditor, sin avisar"],w:"Los cambios al plan los hace el auditor líder, acordándolos con el auditado.",r:"Slide 100 (notas)"},
+{s:3,q:"¿Quién conduce (preside) las reuniones de apertura y cierre?",o:["El auditor líder","El auditado","El guía","El experto técnico"],w:"El auditor líder preside las reuniones de apertura y cierre.",r:"Slides 100 y 103"},
+{s:3,q:"¿Quién decide si un hallazgo es una NC en cuestiones técnicas?",o:["El equipo auditor: el experto técnico aporta conocimiento pero no decide","El experto técnico, porque es quien sabe","El auditado","El guía"],w:"Es la tarea con trampa: el experto técnico asesora, pero la decisión de qué es una NC es siempre del equipo auditor.",r:"Slide 100 (notas)"},
+{s:3,q:"¿Quién analiza las causas de las NC detectadas?",o:["El auditado","El auditor líder","El auditor","El experto técnico"],w:"El análisis de causas es del auditado: el auditor detecta e informa, no resuelve.",r:"Slide 100 (notas)"},
+{s:3,q:"¿Quién facilita el acceso a las instalaciones?",o:["El guía","El auditor líder","El experto técnico","El auditor"],w:"El guía facilita el acceso, ayuda a contactar a las personas y a cumplir las reglas de seguridad.",r:"Slide 100 · Texto de apoyo"},
+{s:3,q:"¿Quién analiza la documentación y prepara las listas de verificación?",o:["El auditor","El guía","El auditado","El experto técnico, solo"],w:"El auditor analiza la documentación, prepara las LV y redacta las NC.",r:"Slide 100 (notas)"},
+{s:3,q:"¿Quién asegura los recursos necesarios para la auditoría y responde las preguntas del auditor?",o:["El auditado","El auditor líder","El experto técnico","El guía"],w:"El auditado asegura los recursos, responde las preguntas y aporta la evidencia solicitada.",r:"Slide 100 (notas)"},
+{s:3,q:"¿Quién informa a la dirección del auditado sobre desvíos al plan y lo mantiene al tanto de los resultados?",o:["El auditor líder","El guía","El experto técnico","Cualquier auditor que se cruce con el gerente"],w:"Mantener informado al auditado e informar a la dirección sobre desvíos al plan es tarea del auditor líder.",r:"Slide 100 (notas)"},
+{s:3,q:"“Redactar y aprobar el informe”: ¿cómo se resuelve esta tarea con trampa?",o:["El auditor líder es responsable del informe; su aprobación y distribución siguen lo que define el programa","Lo redacta y aprueba el auditado","Lo aprueba el experto técnico","Lo redacta el guía"],w:"El auditor líder es responsable del informe. La aprobación y distribución dependen de lo que establezca el programa de auditoría.",r:"Slide 100 (notas)"},
+{s:3,vf:1,q:"“El experto técnico puede actuar como auditor si el auditor líder está ocupado.”",o:[F,V],a:0,w:"Falso. El experto técnico opera bajo la dirección de un auditor, pero no puede actuar como auditor.",r:"Texto de apoyo, Roles y responsabilidades"},
+{s:3,vf:1,q:"“Los guías y observadores no forman parte del equipo auditor y no deberían influir en los resultados.”",o:[V,F],w:"Verdadero. Acompañan, pero no deben interferir en el proceso ni influir en los resultados.",r:"Texto de apoyo, Roles y responsabilidades"},
+// 4 Apertura y realización (101-104)
+{s:4,q:"¿Cuál es el primer paso de la realización de la auditoría?",o:["La reunión de apertura","Identificar hallazgos","Revisar y redactar los hallazgos","La reunión de cierre"],w:"El flujo arranca con la reunión de apertura, el primer contacto formal con el auditado en el sitio.",r:"Slides 101 y 102"},
+{s:4,q:"¿Cuál es el orden correcto del flujo de realización?",o:["Apertura → revisar documentación → recopilar evidencias → identificar hallazgos → revisar y redactar hallazgos → conclusiones → cierre","Apertura → redactar hallazgos → recopilar evidencias → cierre → conclusiones","Recopilar evidencias → apertura → conclusiones → identificar hallazgos → cierre","Revisar documentación → cierre → apertura → hallazgos"],w:"Y a lo largo de todo el proceso, la comunicación durante la auditoría.",r:"Slide 102"},
+{s:4,q:"¿Qué actividad acompaña TODO el flujo de realización, de la apertura al cierre?",o:["La comunicación durante la auditoría","La redacción del informe","La revisión por la dirección","El análisis de causas"],w:"La comunicación durante la auditoría recorre todo el proceso.",r:"Slide 102"},
+{s:4,q:"¿Qué se confirma del plan en la reunión de apertura?",o:["Agenda, objetivo y alcance","Las NC que se esperan encontrar","Las acciones correctivas","El presupuesto del SGI"],w:"Se confirma el plan: agenda, objetivo y alcance.",r:"Slide 103"},
+{s:4,q:"¿Por qué en la apertura se dice que “la auditoría es una muestra”?",o:["Porque las conclusiones se basan en los ejemplos tomados: no se puede revisar todo","Para justificar que se audite rápido","Porque los resultados no son confiables","Para que el auditado elija qué mostrar"],w:"Aclararlo al inicio prepara al auditado: las conclusiones se basan en la muestra tomada.",r:"Slide 103 · Texto de apoyo"},
+{s:4,q:"¿Para qué se explica el mecanismo de apelación en la apertura?",o:["Para que el auditado sepa cómo apelar si no está de acuerdo con hallazgos o conclusiones","Para que el auditor pueda cambiar de equipo","Para anular la auditoría si llueve","Para que el guía decida las NC"],w:"El auditado debe tener un medio para apelar los resultados, por ejemplo ante el responsable del programa o el cliente de la auditoría.",r:"Slide 103 · Texto de apoyo"},
+{s:4,q:"¿Cuál de estos temas NO se trata en la reunión de apertura?",o:["El análisis de causas de las NC","Compromiso de confidencialidad","Confirmar medios de comunicación, guías y logística","Acordar la reunión de cierre"],w:"El análisis de causas lo hace el auditado después. Lo demás es parte de la apertura.",r:"Slide 103"},
+{s:4,q:"¿Qué duración y tono recomiendan las notas para la reunión de apertura?",o:["Breve y clara, unos 15 a 20 minutos, para bajar la ansiedad y generar colaboración","Larga, de al menos dos horas, para explicar todo","Sin tiempo fijo: lo que el auditado quiera","Mejor saltearla para ganar tiempo"],w:"Una buena apertura, breve y clara, baja la ansiedad del auditado y genera clima de colaboración.",r:"Slide 103 (notas)"},
+{s:4,q:"Al explicar el método en la apertura, ¿qué se resume?",o:["Entrevistas, cómo se comunican los hallazgos y el informe","Las respuestas que tiene que dar el auditado","Las sanciones por NC","Los resultados de la auditoría anterior"],w:"Se resume el método: entrevistas, comunicación de hallazgos e informe.",r:"Slide 103"},
+{s:4,q:"Un auditor identifica un incumplimiento en el depósito. Antes de irse del sector, ¿qué corresponde?",o:["Darle una devolución al interlocutor y confirmar la evidencia con él","Irse sin decir nada para no generar tensión","Anotarlo y esperar a la reunión de cierre para sorprender","Pedirle al guía que firme el hallazgo"],w:"No hay que retirarse del sector sin dar devolución: se confirma la evidencia y se escuchan los argumentos del auditado.",r:"Slide 104 · Texto de apoyo, Evaluación de evidencias"},
+{s:4,q:"Tenés dudas sobre si la evidencia alcanza para sostener una NC. ¿Qué hacés?",o:["Sigo investigando con más acciones de búsqueda de evidencias","La levanto igual por las dudas","La descarto sin más","La convierto en observación para no comprometerme"],w:"El hallazgo tiene que basarse en evidencia clara y verificable. Si hay dudas, se sigue investigando.",r:"Slide 104 · Texto de apoyo"},
+{s:4,vf:1,q:"“Habitualmente, la mayoría de los hallazgos de auditoría indican conformidad.”",o:[V,F],w:"Verdadero. Un hallazgo puede indicar conformidad o no conformidad, y la mayoría suele indicar conformidad.",r:"Texto de apoyo, Evaluación de evidencias"}
+];
+
+// 5 Redacción reforzada
+// a) Elegí la mejor redacción
+const BEST=[
+{q:"¿Cuál de estas NC está mejor redactada?",o:["No se evidencia la calificación vigente de 2 de los 4 soldadores que trabajaron en la línea de conducción del pozo X-21. Evidencia: legajos revisados en RRHH; certificados vencidos en agosto 2026. Criterio: ISO 9001, 7.2 Competencia; procedimiento de Soldadura Rev. 02.","Los soldadores no están calificados y eso es gravísimo.","El supervisor Gómez deja soldar a cualquiera. ISO 9001, 7.2.","Se deben recalificar todos los soldadores antes de fin de mes. ISO 9001, 7.2."],w:"La correcta tiene las tres partes (qué se observó, evidencia y criterio), precisa la muestra y no juzga, no apunta a personas ni prescribe."},
+{q:"¿Cuál de estas NC está mejor redactada?",o:["No se evidencia el control de humos de soldadura previsto en la matriz de aspectos. Evidencia: extractor del taller 2 fuera de servicio desde el 10/11 (OT 512 abierta); observación en recorrida del 9/12. Criterio: ISO 14001, 8.1 Control operacional.","El taller es un horno lleno de humo.","Se recomienda comprar un extractor nuevo. ISO 14001, 8.1.","No se controlan los aspectos ambientales."],w:"Describe el hecho, aporta evidencia verificable (OT, fecha, observación) y cita el requisito. Las otras opinan, prescriben o generalizan."},
+{q:"¿Cuál de estas NC está mejor redactada?",o:["No se evidencia la evaluación de riesgos SST de la tarea de izaje con grúa en la base Añelo. Evidencia: matriz IPER Rev. 01 sin la tarea; ATS del 2/12 sin análisis de riesgos del izaje. Criterio: ISO 45001, 6.1.2.2 Evaluación de los riesgos para la SST.","Hay riesgos sin evaluar.","El jefe de base no sabe evaluar riesgos.","Me parece que el izaje es peligroso. ISO 45001."],w:"Precisa qué tarea, dónde, qué registros se revisaron y qué requisito no se cumple."},
+{q:"¿Cuál de estas NC está mejor redactada?",o:["No se evidencia el seguimiento de los reclamos de clientes de 2026: 3 de 5 reclamos muestreados figuran sin respuesta ni análisis en la planilla de reclamos. Criterio: ISO 9001, 10.2 No conformidad y acción correctiva.","El área comercial ignora a los clientes.","Los reclamos son un desastre. ISO 9001, 10.2.","Hay que contratar a alguien para atender reclamos. ISO 9001, 10.2."],w:"Precisa la muestra (3 de 5), la fuente de evidencia y el criterio, sin juicios ni soluciones."},
+{q:"Hallazgo en una auditoría integrada que afecta a las tres normas. ¿Cuál es la redacción más conveniente?",o:["Un único hallazgo: no se evidencia la revisión por la dirección de 2026 (último acta de 2025; entrevista con el gerente general). Criterio: ISO 9001, ISO 14001 e ISO 45001, 9.3 Revisión por la dirección.","Tres NC copiadas iguales, una por norma, sin aclarar que es el mismo hecho","Una NC citando sólo ISO 45001 porque es la más reciente","Ninguna: la revisión por la dirección no se audita"],w:"Un único hallazgo que referencie los requisitos de cada norma aprovecha y maximiza la integración del SGI, si así se acordó con el cliente."},
+{q:"¿Cuál de estas oportunidades de mejora está mejor redactada?",o:["Existe potencial para incorporar en la LV de inspección de soldadura los controles ambientales y SST, y así unificar la verificación del proceso.","Comprar una cabina de soldadura nueva.","El soldador debería prestar más atención.","No se cumple el 8.1 de ISO 45001."],w:"Una OM no es prescriptiva ni específica: describe el potencial de mejora y el auditado evalúa si la aplica. Citar un incumplimiento sería una NC."},
+{q:"¿Cuál es la mejor manera de describir lo observado?",o:["En el taller de soldadura, 2 de los 3 operarios observados trabajaban sin careta de protección (recorrida del 9/12, 10:30 h, junto al supervisor del turno).","Nadie usa EPP en este lugar.","Los operarios son irresponsables.","Creo que a veces no usan la careta."],w:"Lo observado se describe con hechos: lugar, cantidad, fecha y hora. Sin generalizar, juzgar ni suponer."},
+{q:"¿Qué NC está redactada sobre el sistema y no sobre las personas?",o:["No se definió quién verifica la carga de extintores en la base Neuquén: el procedimiento de Plan de Emergencias Rev. 01 no asigna responsable y 3 de 8 extintores tienen la carga vencida. Criterio: ISO 45001, 8.2.","El encargado de base se olvida de los extintores.","La gente de Seguridad no hace su trabajo.","Pérez debería controlar los extintores."],w:"La NC apunta a la falla del sistema (no está definido el responsable), no a la conducta de una persona."},
+{q:"¿Qué redacción usa mejor la terminología local del auditado?",o:["No se evidencia la “ATS” de la maniobra de cementación del pozo X-12 del 5/12, como exige el procedimiento de Servicios de Bombeo Rev. 01. Criterio: ISO 45001, 8.1.2.","No se evidencia el documento de la cláusula 8.1.2.","Falta el papel de la maniobra.","No se cumple la jerarquía de controles."],w:"Usar los nombres propios del auditado (ATS, pozo, procedimiento) hace que la NC se entienda hoy y dentro de seis meses."},
+{q:"¿Cuál de estas NC es clara y verificable?",o:["Los registros de calibración de 2 de los 5 manómetros de la unidad de bombeo 7 muestran calibración vencida (julio 2026). Criterio: ISO 9001, 7.1.5 Recursos de seguimiento y medición.","Los instrumentos están más o menos calibrados.","En general hay problemas de calibración.","La calibración no es la adecuada para una empresa de este nivel."],w:"Clara y verificable: qué equipo, cuántos de la muestra, qué fecha y qué requisito. Otro auditor podría comprobarlo."}
+];
+// b) Detectá el error
+const ERR=["Falta la evidencia que la sustente","No cita el requisito ni la norma","Es un juicio subjetivo u opinión del auditor","Apunta a una persona y no al sistema","Prescribe la solución","Es vaga: generaliza sin precisar","Cita la norma o el requisito equivocado","Lo observado no es un incumplimiento"];
+const DET=[
+{h:"No se evidencia la calificación del soldador del turno noche. Criterio: ISO 9001, 7.2 Competencia.",e:0,w:"Tiene qué se observó y el criterio, pero no dice qué se revisó ni a quién se entrevistó: falta la evidencia."},
+{h:"El extractor del taller de soldadura está fuera de servicio desde el 10/11. Evidencia: OT 512 abierta y observación en recorrida del 9/12.",e:1,w:"Falta el criterio: qué requisito no se cumple y de qué norma (por ejemplo, ISO 14001 e ISO 45001, 8.1)."},
+{h:"La gestión de residuos del taller es lamentable. Evidencia: recorrida por el taller. Criterio: ISO 14001, 8.1.",e:2,x:[5],w:"“Lamentable” es una opinión. Hay que describir el hecho concreto observado."},
+{h:"La supervisora García no realizó la charla de 5 minutos previa al izaje. Evidencia: registro de charlas del 3/12 en blanco. Criterio: ISO 45001, 7.4.",e:3,w:"Nombrar a una persona corre el foco del sistema. Mejor: “no se realizó la charla previa al izaje del 3/12”."},
+{h:"No se actualizó la matriz IPER tras incorporar el equipo de soldadura nuevo. Evidencia: matriz Rev. 01 de 2024. Criterio: ISO 45001, 6.1.2. La empresa debe contratar una consultora para rehacer la matriz.",e:4,w:"La NC no prescribe soluciones: la acción la define el auditado."},
+{h:"Hay varias cosas mal en mantenimiento. Evidencia: algunos registros. Criterio: ISO 9001, 7.1.3.",e:5,x:[0,2],w:"“Varias cosas”, “algunos registros”: no dice qué, cuántos ni cuáles. Una NC tiene que poder entenderse tiempo después."},
+{h:"No se evaluó la satisfacción de los clientes de servicios de bombeo durante 2026. Evidencia: no hay encuestas 2026 en el registro de encuestas Rev. 01. Criterio: ISO 14001, 9.1.2.",e:6,w:"Satisfacción del cliente es el 9.1.2 de ISO 9001. El 9.1.2 de ISO 14001 es evaluación del cumplimiento."},
+{h:"No se identificaron los peligros de la nueva tarea de soldadura en altura. Evidencia: matriz IPER Rev. 01 sin la tarea. Criterio: ISO 14001, 6.1.2.",e:6,w:"Peligros es el 6.1.2 de ISO 45001. El 6.1.2 de ISO 14001 son los aspectos ambientales: mismo número, distinto contenido."},
+{h:"Los 4 soldadores muestreados tienen la calificación vigente según el procedimiento de Soldadura Rev. 02. Criterio: ISO 9001, 7.2. Se levanta NC menor.",e:7,w:"La evidencia muestra conformidad: el requisito se cumple. Un hallazgo también puede indicar conformidad."},
+{h:"Un operario comentó que capaz que a veces no se hace el chequeo del arnés. Criterio: ISO 45001, 8.1.2.",e:0,x:[2,5],w:"“Capaz que a veces” no es evidencia verificable. Si hay dudas, hay que seguir investigando antes de redactar."},
+{h:"Compras es un caos y nadie sabe lo que hace. Criterio: ISO 9001, 8.4.",e:2,x:[0,5],w:"Es un juicio de valor. Describí el hecho: qué proveedor, qué control faltó, qué se revisó."},
+{h:"No se realizó el simulacro de incendio previsto para noviembre en el taller. Evidencia: cronograma de simulacros 2026 y entrevista con el coordinador de emergencias. Recomendamos hacer simulacros todos los meses.",e:1,x:[4],w:"Falta lo central: el criterio (por ejemplo, ISO 14001 e ISO 45001, 8.2). Y además la recomendación sobra en una NC."},
+{h:"En general los procedimientos están desactualizados. Criterio: ISO 9001, 7.5.",e:5,x:[0,2],w:"¿Qué procedimientos, qué revisión, desde cuándo? Hay que precisar y sustentar con evidencia."},
+{h:"El equipo de soldadura nuevo cuenta con la evaluación de aspectos e impactos y está incluido en la matriz Rev. 02. Criterio: ISO 14001, 6.1.2. Se registra como NC.",e:7,w:"Lo descripto es una conformidad, no un incumplimiento."}
+];
+// c) Reescribí en forma objetiva
+const REW=[
+{h:"“El depósito de químicos es un desastre.”",o:["En el depósito de químicos, 3 de 10 bidones no tienen etiqueta de identificación (observado el 9/12).","El depósito de químicos está bastante desordenado.","El depósito de químicos podría estar mejor.","El encargado del depósito es desprolijo."],w:"La versión objetiva describe el hecho verificable: qué, cuántos de la muestra y cuándo. “Desordenado” o “podría estar mejor” siguen siendo juicios."},
+{h:"“Nadie hace caso a los procedimientos.”",o:["En la maniobra de cementación observada el 9/12 no se completó la ATS previa que exige el procedimiento de Servicios de Bombeo Rev. 01.","Casi nadie hace caso a los procedimientos.","Los operarios no respetan las normas.","Hay una cultura de incumplimiento."],w:"“Nadie” y “casi nadie” generalizan. Se describe el caso observado y el procedimiento que lo exige."},
+{h:"“Los registros de capacitación son un lío.”",o:["2 de los 6 legajos revisados no tienen registro del curso de manejo defensivo que exige la Política de Conducción Vehicular.","Los registros de capacitación están mal.","Algunos registros de capacitación tienen problemas.","Capacitación trabaja con poco compromiso."],w:"Objetiva y trazable: cuántos legajos, qué falta y qué documento lo exige."},
+{h:"“Seguro que no evalúan a los proveedores.”",o:["No se evidencia la evaluación de 3 de los 4 proveedores críticos de la Lista de Proveedores Rev. 01.","Parece que no evalúan a los proveedores.","No hay evaluación de proveedores en ningún lado.","Compras no tiene idea de cómo evaluar proveedores."],w:"Nada de suposiciones (“seguro”, “parece”): sólo lo que se verificó en la muestra."},
+{h:"“El supervisor no controla a su gente.”",o:["No se evidencia el control previo al uso de EPP establecido en el procedimiento de Seguridad: planillas de control de noviembre sin completar en la base Añelo.","El supervisor debería controlar más a su gente.","La gente trabaja sin control.","El supervisor es poco exigente."],w:"La redacción objetiva habla del sistema (el control previsto no se realizó) y de la evidencia, no de la persona."},
+{h:"“La matriz legal está flojísima.”",o:["La matriz legal Rev. 01 no incluye la resolución provincial de residuos peligrosos aplicable a la base Neuquén.","La matriz legal está incompleta.","La matriz legal no es buena.","El responsable legal no se ocupa de la matriz."],w:"“Incompleta” todavía es vago: ¿qué falta? La versión objetiva dice qué requisito legal no está y para qué sitio aplica."},
+{h:"“Mantenimiento hace lo que quiere.”",o:["4 de las 10 órdenes de mantenimiento preventivo de octubre figuran vencidas sin ejecutar en el plan de mantenimiento 2026.","Mantenimiento no cumple el plan.","Mantenimiento trabaja sin orden.","El jefe de mantenimiento no planifica."],w:"“No cumple el plan” es un poco mejor, pero no dice cuánto ni qué. La objetiva precisa cantidad, período y registro."},
+{h:"“Me parece que no hacen simulacros.”",o:["No se evidencia la realización del simulacro de derrame previsto para el segundo semestre de 2026 en el cronograma de simulacros.","Creo que los simulacros no se hacen.","Los simulacros se hacen poco.","No les importan los simulacros."],w:"“Me parece” y “creo” son impresiones. Se reemplazan por lo verificado en el registro."}
+];
+// d) Completá la NC
+const COMP=[
+{h:"No se evidencia la calificación vigente de 2 de los 4 soldadores de la línea X-21. Evidencia: legajos de RRHH con certificados vencidos en agosto 2026. Criterio: [ ? ]",m:"el criterio",o:["ISO 9001, 7.2 Competencia; procedimiento de Soldadura Rev. 02","Se deben recalificar todos los soldadores","El área de RRHH es poco cuidadosa","ISO 14001, 7.2"],w:"El criterio dice qué requisito no se cumple y de qué norma o procedimiento. Una solución o un juicio no son criterio, y la norma tiene que ser la correcta."},
+{h:"[ ? ] Evidencia: planilla de reclamos 2026, 3 de 5 reclamos sin respuesta ni análisis. Criterio: ISO 9001, 10.2.",m:"lo observado",o:["No se evidencia el tratamiento de los reclamos de clientes recibidos en 2026.","El área comercial no se preocupa por los clientes.","Se debe implementar un software de reclamos.","Los clientes están insatisfechos."],w:"Lo observado describe el incumplimiento en forma objetiva, sin juicios, sin soluciones y sin suponer lo que no se verificó."},
+{h:"No se realizó el simulacro de derrame previsto para 2026 en la base de operaciones. Evidencia: [ ? ] Criterio: ISO 14001 e ISO 45001, 8.2.",m:"la evidencia",o:["Cronograma de simulacros 2026 sin registro de ejecución; entrevista con el coordinador de emergencias el 9/12.","Me dijeron que hace rato que no hacen simulacros.","Es evidente que no les interesa la preparación ante emergencias.","Lo sabe todo el mundo en la base."],w:"La evidencia tiene que ser verificable: registros revisados, observaciones o declaraciones identificadas. Rumores y opiniones no sirven."},
+{h:"Los residuos peligrosos del taller se almacenan mezclados con residuos asimilables a domiciliarios. Evidencia: [ ? ] Criterio: ISO 14001, 8.1; procedimiento de Gestión de Residuos Rev. 01.",m:"la evidencia",o:["Observación en el patio de residuos el 9/12, contenedor 3; inventario de residuos Rev. 02.","El patio de residuos está muy sucio.","Seguramente pasa en todas las bases.","El encargado no separa los residuos."],w:"Se indica qué se observó, dónde y cuándo, y qué registro se consultó. Sin generalizar ni apuntar a personas."},
+{h:"No se evaluaron los riesgos SST antes de modificar el circuito de carga de cemento. Evidencia: orden de cambio 17/2026 sin análisis de riesgos; matriz IPER sin actualizar. Criterio: [ ? ]",m:"el criterio",o:["ISO 45001, 8.1.3 Gestión del cambio","ISO 9001, 9.1.2 Satisfacción del cliente","Sentido común","Se debe actualizar la matriz IPER"],w:"El criterio es el requisito incumplido: gestión del cambio de ISO 45001. El sentido común se usa al redactar, pero no es un criterio."},
+{h:"[ ? ] Evidencia: actas del comité mixto de 2026 sin tratamiento del tema; entrevista con 3 operarios del taller. Criterio: ISO 45001, 5.4 Consulta y participación de los trabajadores.",m:"lo observado",o:["No se evidencia la consulta a los trabajadores sobre el cambio de EPP de soldadura implementado en 2026.","Los trabajadores están enojados con la empresa.","La gerencia no escucha a nadie.","Hay que instalar un buzón de sugerencias."],w:"Lo observado tiene que ser el incumplimiento concreto, relacionado con el criterio, y no una emoción, un juicio ni una solución."},
+{h:"No se conserva información documentada de la calibración de 2 de los 5 manómetros de la unidad de bombeo 7. Evidencia: [ ? ] Criterio: ISO 9001, 7.1.5.",m:"la evidencia",o:["Registro de calibraciones 2026 consultado el 9/12; etiquetas de los manómetros M-03 y M-05 sin fecha.","Los manómetros parecen viejos.","En general no calibran nada.","El técnico de instrumentos no sabe lo que hace."],w:"Evidencia trazable: qué registro, cuándo y qué equipos. Otro auditor podría volver a verificarla."},
+{h:"No se identificaron los aspectos ambientales de la nueva planta de lodos. Evidencia: matriz de aspectos Rev. 02 sin la planta; puesta en marcha en septiembre 2026 según acta de habilitación. Criterio: [ ? ]",m:"el criterio",o:["ISO 14001, 6.1.2 Aspectos ambientales","ISO 45001, 6.1.2 Identificación de peligros","ISO 9001, 6.1.2","Conviene incluirla en la próxima revisión"],w:"Mismo número, distinto contenido: los aspectos ambientales son el 6.1.2 de ISO 14001."}
+];
+// e) ¿Qué tipo de hallazgo es? (clasificación del texto de apoyo)
+const TIPO=[
+{q:"La organización no tiene ningún proceso para identificar y evaluar los riesgos SST de las tareas: el requisito no está considerado en el SGI.",o:["NC mayor","NC menor","Observación","Oportunidad de mejora"],w:"Un requisito completo ausente del SG, que necesita atención inmediata: NC mayor."},
+{q:"El procedimiento de soldadura está implementado y funciona, pero 1 de 10 soldadores muestreados tenía el certificado vencido hace una semana.",o:["NC menor","NC mayor","Oportunidad de mejora","Conformidad"],w:"Desviación aislada en un requisito bien desarrollado e implementado: NC menor. Con el criterio IRAM, si no compromete el desempeño, podría tratarse como observación."},
+{q:"Se cumple el requisito de comunicación, pero se podría aprovechar la charla diaria de seguridad para comunicar también los objetivos ambientales.",o:["Oportunidad de mejora","Observación","NC menor","NC mayor"],w:"Se cumple el requisito y existe potencial de mejora: OM. La organización evalúa si la aplica."},
+{q:"Muchas NC menores al mismo requisito de control operacional, en casi todos los sectores auditados.",o:["Podrían dar lugar a una NC mayor por implementación pobre del requisito","Siguen siendo sólo NC menores","Es una oportunidad de mejora","No se informan"],w:"Muchas NC menores a un mismo requisito pueden evidenciar un requisito pobremente implementado: NC mayor."},
+{q:"Según IRAM, un desvío parcial y no sistemático de un requisito implementado, que no compromete de manera importante el desempeño del SG, es…",o:["Observación","NC mayor","Oportunidad de mejora","Conformidad"],w:"Observación: hay evidencia de implementación, pero se detectan desvíos no sistemáticos."},
+{q:"Los 5 legajos muestreados tienen la capacitación requerida por la matriz de competencias.",o:["Conformidad","NC menor","Observación","Oportunidad de mejora"],w:"La evidencia muestra que se cumple el requisito: es un hallazgo de conformidad."}
+];
+// f) Armá la NC
+const LAB=["Qué se observó","Evidencia","Criterio"];
+const NC=[
+ {t:"una NC de soldadura",f:["No se evidencia la calificación vigente de parte de los soldadores de la línea de conducción X-21.","Legajos de RRHH: 2 de 4 soldadores con certificado vencido en agosto 2026.","ISO 9001, 7.2 Competencia; procedimiento de Soldadura Rev. 02."]},
+ {t:"una NC de emergencias",f:["No se realizó el simulacro de respuesta ante derrames previsto para 2026 en la base de operaciones.","Cronograma de simulacros 2026 sin registro de ejecución; entrevista con el coordinador de emergencias.","ISO 14001 e ISO 45001, 8.2 Preparación y respuesta ante emergencias."]},
+ {t:"una NC de proveedores",f:["No se evaluó el desempeño de proveedores críticos de químicos durante 2026.","Lista de proveedores Rev. 01: 3 de 4 proveedores críticos sin evaluación registrada.","ISO 9001, 8.4.1 Control de los procesos, productos y servicios suministrados externamente."]},
+ {t:"una NC de control operacional",f:["El extractor de humos del taller de soldadura no está operativo.","OT 512 abierta desde el 10/11; observación en la recorrida del 9/12.","ISO 14001 e ISO 45001, 8.1 Planificación y control operacional."]},
+ {t:"una NC de cambios",f:["No se evaluaron los riesgos SST antes de modificar el circuito de carga de cemento.","Orden de cambio 17/2026 sin análisis de riesgos; matriz IPER sin actualizar.","ISO 45001, 8.1.3 Gestión del cambio."]},
+ {t:"una NC de reclamos",f:["No se evidencia el tratamiento de los reclamos de clientes recibidos en 2026.","Planilla de reclamos 2026: 3 de 5 reclamos muestreados sin respuesta ni análisis.","ISO 9001, 10.2 No conformidad y acción correctiva."]}
+];
+
+const $=s=>document.querySelector(s);
+const sh=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const RT="Texto de apoyo SGI-04, Redacción de los hallazgos";
+let G=null,timer=null,nombre="";
+try{nombre=localStorage.getItem("sgi-r4-nombre")||""}catch(e){}
+
+function mk(q,s){const a=q.a??0, order=q.vf?[0,1]:sh(q.o.map((_,i)=>i));return {k:"q",s,q,order,ans:order.indexOf(a)}}
+function build(){
+  const items=[];
+  ST.forEach((_,s)=>{ if(s<5) sh(B.filter(q=>q.s===s)).slice(0,PICK[s]).forEach(q=>items.push(mk(q,s))) });
+  // estación 6: redacción reforzada (6 desafíos, de la estructura a la clasificación)
+  const nc=sh(NC)[0], comp=sh(COMP)[0], rew=sh(REW)[0], d=sh(DET)[0], best=sh(BEST)[0], tipo=sh(TIPO)[0];
+  items.push({k:"nc",s:5,n:nc,order:sh([0,1,2])});
+  items.push(mk({tag:"Completá la NC",h:comp.h,q:"Falta "+comp.m+". ¿Qué fragmento completa mejor la NC?",o:comp.o,w:comp.w,r:RT},5));
+  items.push(mk({tag:"Reescribí objetivamente",h:rew.h,q:"¿Cuál es la versión objetiva y verificable de esta frase?",o:rew.o,w:rew.w,r:RT},5));
+  const pool=sh(ERR.map((_,i)=>i).filter(i=>i!==d.e&&!(d.x||[]).includes(i))).slice(0,3);
+  items.push(mk({tag:"Detectá el error",h:d.h,q:"¿Cuál es el principal problema de esta redacción?",o:[ERR[d.e],...pool.map(i=>ERR[i])],w:d.w,r:RT},5));
+  items.push(mk({...best,r:RT,tag:"Elegí la mejor redacción"},5));
+  items.push(mk({tag:"¿Qué tipo de hallazgo es?",h:tipo.q,q:"¿Cómo lo clasificás?",o:tipo.o,w:tipo.w,r:RT+" (tipos y graduación)"},5));
+  return items;
+}
+function route(){
+  $("#route").innerHTML=ST.map((st,i)=>{
+    const cur=G&&G.i<G.items.length&&G.items[G.i].s===i, done=G&&G.items.filter(x=>x.s===i).every(x=>x.done);
+    return `<span class="st ${cur?"on":""} ${done&&!cur?"done":""}">${i+1}. ${st.n}</span>`}).join("");
+}
+function tick(){if(!G)return;const t=Math.floor((Date.now()-G.t0)/1000);$("#clock").textContent=Math.floor(t/60)+":"+String(t%60).padStart(2,"0")}
+function pts(){return Math.round(G.items.reduce((a,x)=>a+(x.sc||0),0)/G.items.length*100)}
+
+function intro(){
+  G=null;clearInterval(timer);$("#stats").hidden=true;route();
+  $("#card").innerHTML=`<div class="intro" style="display:grid;gap:16px">
+  <h2>Repaso del día en 10 minutos</h2>
+  <p style="margin:0">Jugás solo/a, desde el celu o la compu. Son <b>16 desafíos</b> en 6 estaciones: reuniones y lista de verificación, enfoque a procesos y mirada integral, equipo auditor, roles en la auditoría, reunión de apertura y, al final, un tramo reforzado de <b>redacción de hallazgos</b>.</p>
+  <ul><li>Cada respuesta te muestra al toque por qué es correcta y de qué slide sale.</li>
+  <li>En redacción vas a <b>armar una NC</b>, <b>completar la parte que falta</b>, <b>reescribir en forma objetiva</b> una frase con juicio, <b>detectar el error</b>, <b>elegir la mejor redacción</b> y <b>clasificar un hallazgo</b>.</li>
+  <li>Cada partida sortea preguntas distintas y mezcla las opciones: podés jugar varias veces.</li>
+  <li>Al final ves tu puntaje sobre 100 y qué repasar.</li></ul>
+  <label class="nm">Tu nombre (opcional, para la captura final)<input type="text" id="nm" maxlength="40" value="${esc(nombre)}" autocomplete="name"></label>
+  <div class="bar"><button class="btn" id="go">Empezar ▶</button></div></div>`;
+  $("#go").onclick=()=>{nombre=$("#nm").value.trim();try{localStorage.setItem("sgi-r4-nombre",nombre)}catch(e){}start()};
+}
+function start(){
+  G={items:build(),i:0,t0:Date.now()};$("#stats").hidden=false;$("#pts").textContent=0;
+  clearInterval(timer);timer=setInterval(tick,1000);tick();show();
+}
+function head(it){
+  const st=ST[it.s], tg=it.k==="nc"?"Armá la NC":it.q.tag;
+  return `<div class="meta"><span class="sign" style="background:${st.c}">Estación ${it.s+1} · ${st.n}</span>${tg?`<span class="kind">${tg}</span>`:""}<span>Desafío ${G.i+1} de ${G.items.length}</span></div>`;
+}
+function foot(){return `<div class="bar"><div class="prog" aria-hidden="true"><i style="width:${G.i/G.items.length*100}%"></i></div><button class="btn" id="next" hidden>${G.i+1<G.items.length?"Siguiente ▶":"Ver resultado ▶"}</button></div>`}
+function show(){
+  route();const it=G.items[G.i];
+  if(it.k==="nc")return showNC(it);
+  const q=it.q, keys=["1","2","3","4"];
+  const lead=q.vf?`<p class="q">¿Verdadero o falso?<small>${esc(q.q)}</small></p>`:`<p class="q">${esc(q.q)}</p>`;
+  const box=q.h?`<blockquote class="hz">${esc(q.h)}</blockquote>`:"";
+  const long=q.o.some(o=>o.length>110);
+  $("#card").innerHTML=head(it)+box+lead+`<div class="opts ${q.vf?"vf":""} ${long?"one":""}">${it.order.map((oi,k)=>`<button class="opt" data-k="${q.vf?(oi?"F":"V"):keys[k]}" data-i="${k}">${esc(q.o[oi])}</button>`).join("")}</div><div id="fbx"></div>`+foot();
+  document.querySelectorAll(".opt").forEach(b=>b.onclick=()=>answer(+b.dataset.i));
+  window.scrollTo({top:0});
+}
+function answer(k){
+  const it=G.items[G.i];if(it.done)return;it.done=true;
+  const ok=k===it.ans;it.sc=ok?1:0;
+  document.querySelectorAll(".opt").forEach((b,i)=>{b.disabled=true;if(i===it.ans)b.classList.add("right");else if(i===k)b.classList.add("wrong");else b.classList.add("dim")});
+  fb(ok,it.q.w,it.q.r);
+}
+function fb(ok,w,r,title){
+  $("#fbx").innerHTML=`<div class="fb ${ok?"":"bad"}"><h3>${title||(ok?"¡Bien!":"No era esa")}</h3><p>${esc(w)}</p><small>Fuente: ${esc(r)}</small></div>`;
+  $("#pts").textContent=pts();
+  const n=$("#next");n.hidden=false;n.onclick=next;n.focus({preventScroll:true});
+  $("#fbx").scrollIntoView({behavior:"smooth",block:"nearest"});
+}
+function showNC(it){
+  it.sel=[null,null,null];
+  $("#card").innerHTML=head(it)+`<p class="q">Armá la NC: marcá qué es cada parte<small>Esta es ${it.n.t} de ejemplo, partida en tres. Para cada fragmento elegí si es lo que se observó (el incumplimiento), la evidencia o el criterio.</small></p>
+  <div style="display:grid;gap:10px">${it.order.map((fi,p)=>`<div class="frag" id="fr${p}"><p>${esc(it.n.f[fi])}</p><div class="tags" role="group" aria-label="Tipo de fragmento">${LAB.map((l,li)=>`<button class="tag" aria-pressed="false" data-p="${p}" data-l="${li}">${l}</button>`).join("")}</div><div class="fix" hidden></div></div>`).join("")}</div>
+  <div class="bar"><button class="btn" id="chk" disabled>Comprobar</button></div><div id="fbx"></div>`+foot();
+  document.querySelectorAll(".tag").forEach(b=>b.onclick=()=>{
+    if(it.done)return;const p=+b.dataset.p,l=+b.dataset.l;it.sel[p]=l;
+    document.querySelectorAll(`.tag[data-p="${p}"]`).forEach(x=>x.setAttribute("aria-pressed",x===b?"true":"false"));
+    $("#chk").disabled=it.sel.some(x=>x===null);
+  });
+  $("#chk").onclick=()=>{
+    if(it.done)return;it.done=true;let c=0;
+    it.order.forEach((fi,p)=>{const ok=it.sel[p]===fi;c+=ok;const el=$("#fr"+p);el.classList.add(ok?"right":"wrong");
+      if(!ok){const f=el.querySelector(".fix");f.hidden=false;f.textContent="Era: "+LAB[fi]}});
+    document.querySelectorAll(".tag").forEach(x=>x.disabled=true);$("#chk").hidden=true;
+    it.sc=c/3;
+    fb(c===3,"Una NC bien redactada tiene tres partes: qué se observó (el incumplimiento), en qué evidencia se sustenta y el criterio, es decir, qué requisito no se cumplió y de qué norma.",RT,c===3?"¡NC armada!":`${c} de 3 bien`);
+  };
+  window.scrollTo({top:0});
+}
+function next(){G.i++;if(G.i<G.items.length)show();else end()}
+function end(){
+  clearInterval(timer);tick();route();const p=pts();
+  const v=p>=85?"¡Excelente! Tenés los conceptos del día bien firmes.":p>=60?"Bien. Repasá los temas de abajo para afinar.":"Conviene volver a los slides de abajo antes de la próxima clase.";
+  const rows=ST.map((st,s)=>{const xs=G.items.filter(x=>x.s===s);const sc=xs.reduce((a,x)=>a+x.sc,0)/xs.length;return `<div class="row"><span>${s+1}. ${st.n}</span><div class="prog"><i style="width:${sc*100}%;background:${st.c}"></i></div><span>${Math.round(sc*100)}%</span></div>`}).join("");
+  const cut=t=>t.length>110?t.slice(0,107)+"…":t;
+  const miss=G.items.filter(x=>x.sc<1).map(x=>x.k==="nc"?`<li><b>Armá la NC</b> <small>· ${RT}</small></li>`:`<li>${x.q.tag?"<b>"+esc(x.q.tag)+":</b> ":""}${esc(cut(x.q.h||x.q.q))} <small>· ${esc(x.q.r)}</small></li>`).join("");
+  $("#card").innerHTML=`<div class="end" style="display:grid;gap:18px">
+   <div class="meta"><span class="sign" style="background:#141414">Resultado${nombre?" · "+esc(nombre):""}</span><span>Tiempo: ${$("#clock").textContent}</span></div>
+   <div style="display:flex;flex-wrap:wrap;gap:8px 24px;align-items:end"><div class="big">${p}<span style="font-size:.4em">/100</span></div><p class="verdict" style="margin:0;flex:1 1 260px">${v}</p></div>
+   <div class="rows">${rows}</div>
+   ${miss?`<div><h2 style="font-size:26px;margin-bottom:8px">Para repasar</h2><ul class="miss">${miss}</ul></div>`:""}
+   <div class="takeaway"><h3>Checklist antes de dar por cerrada una NC</h3><ol>
+    <li><b>Estructura completa:</b> qué se observó (el incumplimiento) + evidencia (en qué se sustenta) + criterio (qué requisito y de qué norma o procedimiento).</li>
+    <li><b>Objetiva:</b> hechos, no adjetivos ni impresiones (“desastre”, “me parece”, “desprolijo”).</li>
+    <li><b>Trazable y verificable:</b> dónde, cuándo, qué registro, cuántos casos de la muestra. Otro auditor tiene que poder comprobarla.</li>
+    <li><b>Precisa:</b> nada de “en general”, “varios”, “nadie”, “siempre”.</li>
+    <li><b>Evidencia sólida:</b> “me dijeron” o “capaz que” no alcanza. Si hay dudas, seguí investigando.</li>
+    <li><b>Criterio correcto:</b> ojo con los números repetidos, el 6.1.2 y el 9.1.2 cambian según la norma.</li>
+    <li><b>Sobre el sistema, no las personas:</b> sin nombres ni culpas.</li>
+    <li><b>Sin prescribir:</b> la acción la define el auditado. Si querés sugerir, va una OM aparte, no prescriptiva.</li>
+    <li><b>En el idioma del auditado:</b> terminología local, que se entienda hoy y dentro de seis meses.</li>
+    <li><b>En auditorías integradas,</b> un único hallazgo que referencie los requisitos de cada norma, si así se acordó.</li>
+    <li><b>Bien clasificada:</b> NC mayor (requisito ausente), NC menor (desvío aislado), observación u OM.</li></ol></div>
+   <div class="bar"><button class="btn" id="again">Jugar otra vez (otras preguntas)</button><button class="btn ghost" id="home">Inicio</button></div></div>`;
+  $("#again").onclick=start;$("#home").onclick=intro;window.scrollTo({top:0,behavior:"smooth"});
+}
+document.addEventListener("keydown",e=>{
+  if(!G||e.target.tagName==="INPUT")return;const it=G.items[G.i];if(!it)return;
+  if(e.key==="Enter"&&it.done){const n=$("#next");if(n&&!n.hidden){e.preventDefault();next()}return}
+  if(it.k==="q"&&!it.done){const k=+e.key-1;if(k>=0&&k<it.order.length){e.preventDefault();answer(k)}}
+});
+intro();
+</script>
+</body></html>
