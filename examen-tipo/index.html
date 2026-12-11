@@ -1,0 +1,704 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Desafío SGI · Simulacro Examen Tipo</title>
+<meta name="description" content="Simulacro individual del Examen Tipo Auditor Líder SGI (ISO 9001:2026, 14001:2026, 45001:2018 e ISO 19011:2026): tres secciones, 20 minutos, casos distintos en cada partida.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Barlow:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f4f4f1;--card:#fff;--ink:#141414;--mute:#5b5d60;--line:#d9d9d4;--yel:#ffc400;--blue:#0057b8;--green:#00843d;--red:#c8231a;--ok:#e3f4ea;--bad:#fbe4e2;--chip:#ecebe6}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121314;--card:#1d1f21;--ink:#f1f1ee;--mute:#a9abae;--line:#34373a;--ok:#173726;--bad:#3e1a17;--chip:#2a2c2f}}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font:17px/1.5 Barlow,system-ui,sans-serif;margin:0;overflow-x:clip}
+.wrap{max-width:980px;margin:0 auto;padding-left:max(16px,4vw,env(safe-area-inset-left));padding-right:max(16px,4vw,env(safe-area-inset-right))}
+header{background:var(--yel);color:#141414;padding-top:env(safe-area-inset-top);position:sticky;top:0;z-index:5}
+header::after{content:"";display:block;height:10px;background:repeating-linear-gradient(-45deg,#141414 0 14px,var(--yel) 14px 28px)}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;padding-block:12px}
+h1{font:800 clamp(26px,4.2vw,40px)/1 "Barlow Condensed",sans-serif;margin:0}
+.sub{font-weight:600;font-size:15px;margin-top:2px}
+.stats{margin-left:auto;display:flex;gap:8px}
+.pill{background:#fff;color:#141414;border:2px solid #141414;border-radius:8px;padding:4px 12px;font-weight:700;display:flex;gap:6px;align-items:baseline}
+.pill b{font:800 24px/1 "Barlow Condensed";font-variant-numeric:tabular-nums}
+.pill.warn{background:var(--red);color:#fff;border-color:var(--red)}
+.route{display:flex;gap:6px;flex-wrap:wrap;padding-bottom:10px}
+.st{font:600 14px/1 "Barlow Condensed";padding:6px 9px;border-radius:5px;border:2px solid #141414;white-space:nowrap}
+.st.on{background:#141414;color:var(--yel)}
+.st.done{opacity:.45}
+main{padding-block:20px 40px}
+.card{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:clamp(18px,3vw,32px);display:grid;gap:18px}
+.meta{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;color:var(--mute);font-weight:600;font-size:15px}
+.sign{display:inline-flex;align-items:center;gap:8px;color:#fff;font:800 19px/1 "Barlow Condensed";padding:7px 12px;border-radius:6px}
+.kind{background:var(--yel);color:#141414;font:800 16px/1 "Barlow Condensed";padding:6px 10px;border-radius:6px;text-transform:uppercase;letter-spacing:.03em}
+.q{font:700 clamp(20px,2.6vw,28px)/1.25 Barlow,sans-serif;margin:0}
+.q small{display:block;font-weight:600;font-size:16px;color:var(--mute);margin-top:6px}
+.hz{margin:0;border-left:8px solid #141414;background:var(--bg);border-radius:8px;padding:14px 18px;font:600 17px/1.5 Barlow}
+.hz p{margin:0 0 8px}.hz p:last-child{margin:0}
+details.hz summary{cursor:pointer;font:800 18px/1.2 "Barlow Condensed";list-style:none}
+details.hz summary::before{content:"▸ "}details.hz[open] summary::before{content:"▾ "}
+details.hz[open] summary{margin-bottom:10px}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.opts.one{grid-template-columns:minmax(0,1fr)}
+.opt{font:600 17px/1.3 Barlow;text-align:left;padding:14px 16px 14px 56px;min-height:60px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;position:relative}
+.opt::before{content:attr(data-k);position:absolute;left:12px;top:50%;translate:0 -50%;width:32px;height:32px;border-radius:6px;background:#141414;color:var(--yel);font:800 20px/32px "Barlow Condensed";text-align:center}
+.opt[aria-pressed="true"]{border-color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
+.opt[aria-pressed="true"]::before{background:var(--yel);color:#141414;content:"✓"}
+.opt:hover:not(:disabled){border-color:var(--ink)}
+.opt:focus-visible,.btn:focus-visible,select:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.opt:disabled{cursor:default}
+.opt.right{background:var(--ok);border-color:var(--green)}
+.opt.right::before{background:var(--green);color:#fff;content:"✓"}
+.opt.miss{border:2px dashed var(--green)}
+.opt.miss::before{background:transparent;color:var(--green);border:2px dashed var(--green);content:"!"}
+.opt.wrong{background:var(--bad);border-color:var(--red)}
+.opt.wrong::before{background:var(--red);color:#fff;content:"✗"}
+.opt.dim{opacity:.5}
+.opt .x{display:block;font-weight:600;font-size:14px;color:var(--red);margin-top:4px}
+.big2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.big2 .opt{font:800 22px/1.15 "Barlow Condensed";min-height:72px}
+.act{border:2px solid var(--line);border-radius:10px;padding:12px 14px;display:grid;gap:8px;background:var(--bg)}
+.act p{margin:0;font-weight:600}
+.act.right{border-color:var(--green);background:var(--ok)}.act.wrong{border-color:var(--red);background:var(--bad)}
+.act .fix{font-size:15px;font-weight:700;color:var(--green)}
+select{font:600 16px Barlow;padding:10px;border-radius:8px;border:2px solid var(--line);background:var(--card);color:var(--ink);width:100%}
+.count{font-weight:700;color:var(--mute)}
+.fb{border-left:8px solid var(--green);background:var(--ok);border-radius:8px;padding:14px 18px;display:grid;gap:6px}
+.fb.bad{border-color:var(--red);background:var(--bad)}.fb.mid{border-color:var(--yel);background:var(--chip)}
+.fb h3{margin:0;font:800 26px/1 "Barlow Condensed"}
+.fb p{margin:0;max-width:78ch}
+.fb small{color:var(--mute);font-size:14px}
+.fb ul{margin:4px 0 0;padding-left:20px}
+.bar{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.btn{font:800 20px/1 "Barlow Condensed";padding:14px 22px;border-radius:8px;border:2px solid #141414;background:var(--yel);color:#141414;cursor:pointer;min-height:48px}
+.btn:disabled{opacity:.45;cursor:default}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.prog{flex:1;height:10px;background:var(--line);border-radius:5px;overflow:hidden;min-width:100px;position:relative}
+.prog i{display:block;height:100%;background:var(--ink);transition:width .3s}
+.intro h2,.end h2{font:800 clamp(28px,4vw,42px)/1 "Barlow Condensed";margin:0}
+.intro ul{margin:0;padding-left:20px}.intro li{margin:4px 0}
+table.pt{border-collapse:collapse;width:100%;max-width:640px;font-size:16px}
+table.pt th,table.pt td{border:2px solid var(--line);padding:8px 10px;text-align:left}
+table.pt th{background:var(--chip)}
+label.nm{display:grid;gap:6px;font-weight:700;max-width:420px}
+input[type=text]{font:600 18px Barlow;padding:12px 14px;border-radius:8px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
+.big{font:800 clamp(64px,12vw,110px)/.9 "Barlow Condensed";font-variant-numeric:tabular-nums}
+.stamp{display:inline-block;font:800 30px/1 "Barlow Condensed";padding:10px 16px;border:4px solid currentColor;border-radius:8px;transform:rotate(-3deg)}
+.rows{display:grid;gap:10px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) 160px 92px;gap:10px;align-items:center;font-weight:600}
+.row .prog{min-width:0}
+.row .prog::after{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;border-left:2px dashed var(--ink)}
+.row span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.takeaway{border:3px solid #141414;border-radius:12px;overflow:hidden}
+.takeaway h3{margin:0;background:var(--yel);color:#141414;font:800 24px/1 "Barlow Condensed";padding:12px 16px}
+.takeaway ol{margin:0;padding:14px 16px 14px 38px;display:grid;gap:6px}
+.miss2{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.miss2 li{border-left:5px solid var(--red);padding:6px 12px;background:var(--bg);border-radius:6px}
+.model{background:var(--card);border:2px solid var(--line);border-radius:8px;padding:10px 12px;font-size:15px}
+.hint{color:var(--mute);font-size:14px;margin-top:14px}
+@media (max-width:640px){header{position:static}.sub{display:none}.st:not(.on){display:none}.opts,.big2{grid-template-columns:minmax(0,1fr)}.stats{margin-left:0}.row{grid-template-columns:minmax(0,1fr) 70px 80px}}
+</style></head>
+<body>
+<header><div class="wrap">
+  <div class="top">
+    <div><h1>Desafío SGI · Simulacro Examen Tipo</h1><div class="sub">Auditor Líder SGI · ISO 9001:2026 · 14001:2026 · 45001:2018 · 19011:2026</div></div>
+    <div class="stats" id="stats" hidden><div class="pill">Puntos <b id="pts">0</b></div><div class="pill" id="clockp">⏱ <b id="clock">20:00</b></div></div>
+  </div>
+  <nav class="route" id="route" aria-label="Secciones"></nav>
+</div></header>
+<main class="wrap"><div class="card" id="card" aria-live="polite"></div>
+<p class="hint">Atajos en computadora: teclas 1 a 4 para responder las preguntas de opción única, Enter para seguir. Cada partida sortea preguntas, situaciones y escenarios distintos.</p></main>
+<script>
+// ===== SECCIÓN 1 · Selección múltiple (se sortean 6, 2,5 puntos c/u) =====
+const N3="ISO 9001:2026, ISO 14001:2026 e ISO 45001:2018";
+const S1=[
+{q:"La función del GUÍA durante una auditoría a un SGI es:",o:["Ayudar a los auditores a identificar a las personas a entrevistar y acordar el acceso a las ubicaciones.","Recomendar acciones correctivas para los hallazgos detectados.","Responder las preguntas que el auditor le hace al entrevistado, para agilizar.","Decidir qué evidencias puede revisar el equipo auditor."],a:0,w:"Los guías los designa el auditado: asisten al equipo (entrevistados, horarios, accesos, reglas de SST y ambiente, aclaraciones) y pueden ser testigos. No responden por el entrevistado ni deciden qué se audita.",r:"ISO 19011:2026, 6.4.2"},
+{q:"Un PLAN de auditoría de un SGI debería incluir:",o:["Objetivos, alcance y criterios de la auditoría, ubicaciones, fechas y métodos.","Las listas de verificación completas de cada auditor.","Los hallazgos esperados y las acciones correctivas sugeridas.","Ninguna de las opciones anteriores."],a:0,fix:true,w:"El plan trata objetivos, alcance, criterios, ubicaciones físicas y virtuales, fechas y duración, métodos y muestreo, roles del equipo, guías y observadores. Las listas de verificación son información documentada de trabajo del auditor (6.3.4), no parte del plan.",r:"ISO 19011:2026, 6.3.2.2"},
+{q:"Según ISO 19011, los CRITERIOS de auditoría son:",o:["El conjunto de requisitos usados como referencia frente a la cual se compara la evidencia objetiva.","El resultado de evaluar las evidencias recopiladas.","El sentido común y el juicio profesional del auditor.","El resultado final de la auditoría tras considerar los objetivos."],a:0,w:"Criterios = la referencia (requisitos: normas, políticas, procedimientos, requisitos legales, contratos). Evaluar la evidencia frente a ellos da el hallazgo; el resultado final es la conclusión.",r:"ISO 19011:2026, 3.8"},
+{q:"La EVIDENCIA de la auditoría es:",o:["Registros, declaraciones de hechos u otra información pertinente para los criterios y que es verificable.","La opinión del auditor sobre el desempeño del proceso.","Cualquier comentario del auditado, aunque no se pueda verificar.","El resultado de comparar los hallazgos con los objetivos de la auditoría."],a:0,w:"La evidencia tiene que ser pertinente a los criterios y verificable. Un comentario que no se puede verificar es información, todavía no es evidencia.",r:"ISO 19011:2026, 3.10"},
+{q:"Un HALLAZGO de auditoría es:",o:["El resultado de evaluar la evidencia de la auditoría frente a los criterios.","El resultado de la auditoría tras considerar sus objetivos y todos los hallazgos.","Un registro que demuestra que algo se hizo.","Una recomendación del auditor para mejorar el proceso."],a:0,w:"Hallazgo = evidencia evaluada frente a criterio: puede indicar conformidad o no conformidad y conducir a riesgos, oportunidades de mejora o buenas prácticas. La conclusión es el resultado global.",r:"ISO 19011:2026, 3.11 y 3.12"},
+{q:"La CONCLUSIÓN de la auditoría es:",o:["El resultado de la auditoría, tras considerar los objetivos y todos los hallazgos.","El resumen de las no conformidades mayores.","La firma del informe por parte del auditado.","La lista de acciones correctivas acordadas en el cierre."],a:0,w:"La conclusión surge de mirar todos los hallazgos a la luz de los objetivos de la auditoría; se presenta en la reunión de cierre y en el informe.",r:"ISO 19011:2026, 3.12"},
+{q:"Un EXPERTO TÉCNICO en el equipo auditor:",o:["Aporta conocimiento o experiencia específicos, pero no actúa como auditor.","Puede decidir por sí mismo si un hallazgo es no conformidad.","Reemplaza al auditor líder cuando el tema es técnico.","Es designado por el auditado para acompañar al equipo."],a:0,w:"El experto técnico aporta conocimiento (proceso, producto, idioma, cultura) y trabaja bajo la dirección de un auditor; no actúa como auditor ni califica hallazgos.",r:"ISO 19011:2026, 3.17"},
+{q:"Un OBSERVADOR en una auditoría:",o:["Acompaña al equipo auditor, pero no actúa como auditor ni como experto técnico.","Es el representante del auditado que facilita los accesos.","Es un auditor en formación que audita bajo supervisión.","Puede hacer preguntas a los entrevistados para completar evidencias."],a:0,w:"El observador acompaña sin auditar y no debería influir ni interferir; si lo hace, el líder puede negarse a que participe en ciertas actividades. El que facilita accesos es el guía.",r:"ISO 19011:2026, 3.18 y 6.4.2"},
+{q:"El propósito de la REUNIÓN DE APERTURA es:",o:["Confirmar el acuerdo de los participantes sobre el plan de auditoría.","Presentar al equipo auditor y sus roles.","Asegurarse de que se pueden realizar todas las actividades planificadas.","Todas las opciones anteriores."],a:3,fix:true,w:"ISO 19011 enumera los tres propósitos: confirmar el plan, presentar al equipo y sus roles, y asegurar que se pueden realizar las actividades planificadas.",r:"ISO 19011:2026, 6.4.3"},
+{q:"Al establecer el PROGRAMA DE AUDITORÍAS INTERNAS, las Normas ISO exigen considerar:",o:["La importancia de los procesos involucrados, los cambios que afectan a la organización y los resultados de auditorías previas.","Que se audite todo el sistema una vez por año calendario.","Que el programa sea aprobado por un organismo de certificación.","Que cada auditoría interna dure como mínimo un día."],a:0,w:"Las tres normas piden considerar importancia de los procesos (en 14001, su importancia ambiental), cambios y resultados de auditorías previas. No fijan frecuencia anual ni aprobación externa.",r:"9.2.2 de "+N3},
+{q:"¿Cuál de los siguientes es un ASPECTO AMBIENTAL?",o:["Emisión de gases de combustión de la caldera.","Deterioro de la calidad del aire en el barrio.","Caída a distinto nivel desde la plataforma de la caldera.","Hipoacusia del operario de la sala de calderas."],a:0,w:"Aspecto = elemento de la actividad que interactúa con el ambiente (la emisión). El deterioro del aire es el impacto. La caída es un peligro SST y la hipoacusia, un daño a la salud.",r:"ISO 14001:2026, 3.2.2, 3.2.4 y 6.1.2"},
+{q:"¿Cuál de los siguientes es un IMPACTO AMBIENTAL?",o:["Agotamiento del recurso hídrico.","Consumo de agua en el lavado de camiones.","Derrame potencial de aceite en el taller.","Uso de amoladora sin protector."],a:0,w:"El impacto es el cambio en el ambiente (agotamiento del recurso). El consumo y el derrame potencial son aspectos; la amoladora sin protector es un peligro SST.",r:"ISO 14001:2026, 3.2.2 y 3.2.4"},
+{q:"¿Cuál de los siguientes es un PELIGRO para la SST?",o:["Plataforma de trabajo en altura sin baranda.","Fractura por caída desde la plataforma.","Combinación de la probabilidad de caer con la gravedad de la lesión.","Vertido de efluentes sin tratar."],a:0,w:"Peligro = fuente con potencial de causar lesiones y deterioro de la salud. La fractura es la lesión; la combinación probabilidad × gravedad es el riesgo para la SST; el vertido es un aspecto ambiental.",r:"ISO 45001:2018, 3.19 y 3.21"},
+{q:"Según las Normas ISO, cuando ocurre una NO CONFORMIDAD la organización debe:",o:["Reaccionar ante ella y, cuando sea aplicable, controlarla, corregirla y hacer frente a las consecuencias.","Evaluar la necesidad de acciones para eliminar sus causas.","Revisar la eficacia de las acciones correctivas tomadas.","Todas las opciones anteriores."],a:3,fix:true,w:"Las tres normas comparten la secuencia: reaccionar, evaluar la necesidad de eliminar causas, implementar, revisar eficacia y, si hace falta, cambiar el sistema.",r:"10.2 de "+N3},
+{q:"¿Cuál de estos requisitos es ESPECÍFICO de ISO 45001 y conviene integrar en el SGI?",o:["La consulta y participación de los trabajadores.","La política del sistema de gestión.","La auditoría interna.","La revisión por la dirección."],a:0,w:"Consulta y participación (5.4) sólo está en 45001; el curso lo pone como ejemplo de requisito no común integrable. Política, auditoría interna y revisión por la dirección son comunes a las tres.",r:"ISO 45001:2018, 5.4 · Texto SGI-04 cap. 2"},
+{q:"¿Cuál de estos requisitos aparece SÓLO en ISO 9001?",o:["Propiedad perteneciente a los clientes o proveedores externos.","Planificación y control operacional.","Toma de conciencia.","Comunicación."],a:0,w:"8.5.3 Propiedad perteneciente a los clientes o proveedores externos es específico de calidad. Control operacional (8.1), toma de conciencia (7.3) y comunicación (7.4) son comunes.",r:"ISO 9001:2026, 8.5.3"},
+{q:"La PREPARACIÓN Y RESPUESTA ANTE EMERGENCIAS (8.2) es un requisito de:",o:["ISO 14001 e ISO 45001.","Las tres normas.","Sólo ISO 45001.","ISO 9001 e ISO 45001."],a:0,w:"8.2 está en 14001 y 45001. En 9001:2026 el 8.2 es «Requisitos para los productos y servicios»; las disrupciones se tratan como riesgos (6.1.2, Nota 1).",r:"ISO 14001:2026 y 45001:2018, 8.2"},
+{q:"¿En qué cláusula de ISO 14001 e ISO 45001 se EVALÚA periódicamente el cumplimiento legal?",o:["9.1.2","6.1.3","9.3","10.2"],a:0,w:"9.1.2 es «Evaluación de compliance» (14001:2026) y «Evaluación del cumplimiento» (45001). El 6.1.3 es determinar y tener acceso a los requisitos.",r:"ISO 14001:2026 y 45001:2018, 9.1.2"},
+{q:"Evidencia: «el manómetro usado para liberar las garrafas no tiene calibración vigente». ¿A qué cláusula corresponde?",o:["7.1.5 (9001)","8.6 (9001)","7.1.3 (9001)","9.1.3 (9001)"],a:0,w:"Recursos de seguimiento y medición: calibrarse o verificarse a intervalos especificados (7.1.5.2).",r:"ISO 9001:2026, 7.1.5"},
+{q:"Evidencia: «la matriz de aspectos no incluye la nueva línea de pintura instalada hace seis meses». ¿A qué cláusula corresponde?",o:["6.1.2 (14001)","8.1 (14001)","6.1.3 (14001)","9.1.1 (14001)"],a:0,w:"Al determinar los aspectos ambientales hay que tener en cuenta los cambios, incluidas las actividades nuevas o modificadas.",r:"ISO 14001:2026, 6.1.2 b)"},
+{q:"Evidencia: «para definir el plan de formación no se consultó a los trabajadores no directivos». ¿A qué cláusula corresponde?",o:["5.4 (45001)","7.2 (45001)","7.3 (45001)","5.3 (45001)"],a:0,w:"5.4 e) 4) pide la participación de los trabajadores no directivos en la determinación de los requisitos de competencia y las necesidades de formación.",r:"ISO 45001:2018, 5.4"},
+{q:"Evidencia: «se modificó el proceso de soldadura sin evaluar los riesgos para la SST antes de implementarlo». ¿A qué cláusula corresponde?",o:["8.1.3 (45001)","6.1.4 (45001)","8.1.4 (45001)","10.3 (45001)"],a:0,w:"8.1.3 Gestión del cambio: procesos para implementar y controlar los cambios planificados que impactan en el desempeño de la SST.",r:"ISO 45001:2018, 8.1.3"},
+{q:"Evidencia: «un lote rechazado en la inspección final se despachó sin identificación ni autorización». ¿A qué cláusula corresponde?",o:["8.7 (9001)","8.5.4 (9001)","8.4.2 (9001)","10.1 (9001)"],a:0,w:"Las salidas no conformes deben identificarse y controlarse para prevenir su entrega no intencionada.",r:"ISO 9001:2026, 8.7"},
+{q:"Una auditoría a un único auditado sobre 9001, 14001 y 45001 al mismo tiempo se denomina:",o:["Auditoría combinada.","Auditoría conjunta.","Auditoría de segunda parte.","Auditoría remota."],a:0,w:"Combinada = un auditado, dos o más sistemas de gestión. Conjunta = un auditado, dos o más organizaciones auditoras.",r:"ISO 19011:2026, 3.2 y 3.3"},
+{q:"¿Cuál de estos es un PRINCIPIO DE AUDITORÍA según ISO 19011?",o:["Enfoque basado en el riesgo.","Enfoque al cliente.","Liderazgo.","Gestión de las relaciones."],a:0,w:"Los principios de auditoría son integridad, presentación imparcial, debido cuidado profesional, confidencialidad, independencia, enfoque basado en la evidencia y enfoque basado en el riesgo. Los otros son principios de la gestión de la calidad.",r:"ISO 19011:2026, 4"},
+{q:"«Los auditores internos no deberían auditar su propio trabajo.» ¿Qué principio expresa?",o:["Independencia.","Confidencialidad.","Debido cuidado profesional.","Presentación imparcial."],a:0,w:"Independencia: base de la imparcialidad y la objetividad de las conclusiones.",r:"ISO 19011:2026, 4.6"},
+{q:"En ISO 9001:2026, la planificación de ACCIONES PARA ABORDAR LOS RIESGOS se requiere en:",o:["6.1.2","6.1.1","6.1.3","6.3"],a:0,w:"En la edición 2026, 6.1 se divide en 6.1.1 Determinación de riesgos y oportunidades, 6.1.2 Acciones para abordar los riesgos y 6.1.3 Acciones para abordar las oportunidades.",r:"ISO 9001:2026, 6.1"},
+{q:"La planificación o gestión de los CAMBIOS se requiere en:",o:["6.3 (9001), 6.3 (14001) y 8.1.3 (45001)","6.1.1 en las tres normas","8.5.6 en las tres normas","10.2 en las tres normas"],a:0,w:"Mismo tema en cláusulas distintas: 6.3 Planificación de cambios en 9001 y 14001:2026, 8.1.3 Gestión del cambio en 45001. En 9001 también 8.5.6 Control de los cambios en producción.",r:"9001:2026 6.3 · 14001:2026 6.3 · 45001:2018 8.1.3"},
+{q:"Las LISTAS DE VERIFICACIÓN del auditor:",o:["Son información documentada de trabajo que no debería restringir la extensión de las actividades de auditoría.","Son un requisito de las Normas ISO para el auditado.","Deben enviarse al auditado junto con el plan.","Deben entregarse firmadas al auditado al cierre."],a:0,w:"Se preparan en la etapa de preparación (6.3.4) y pueden cambiar según lo que se recopila durante la auditoría.",r:"ISO 19011:2026, 6.3.4"},
+{q:"La DETERMINACIÓN DE LA VIABILIDAD de la auditoría se realiza en la etapa de:",o:["Inicio de la auditoría.","Preparación de las actividades.","Realización de las actividades.","Seguimiento de la auditoría."],a:0,w:"6.2.3: se verifica que haya información suficiente, cooperación del auditado y tiempo y recursos adecuados.",r:"ISO 19011:2026, 6.2.3"},
+{q:"En la REUNIÓN DE CIERRE se presentan:",o:["Los hallazgos y las conclusiones de la auditoría.","El plan de auditoría para su aprobación.","Las acciones correctivas que el auditor recomienda.","Las listas de verificación completas."],a:0,w:"El cierre presenta hallazgos y conclusiones; las acciones las define el auditado.",r:"ISO 19011:2026, 6.4.10"},
+{q:"Para cumplir ISO 45001, la POLÍTICA del SGI debe incluir el compromiso de:",o:["Eliminar los peligros y reducir los riesgos para la SST.","La consulta y la participación de los trabajadores y sus representantes.","Proporcionar condiciones de trabajo seguras y saludables para prevenir lesiones y deterioro de la salud.","Todas las opciones anteriores."],a:3,fix:true,w:"5.2 de 45001 incluye los tres compromisos, además de cumplir los requisitos legales y la mejora continua.",r:"ISO 45001:2018, 5.2"},
+{q:"Según ISO 14001:2026, debe estar disponible como información documentada:",o:["Los criterios usados para determinar los aspectos ambientales significativos.","Las obligaciones de compliance.","Los resultados de la evaluación de compliance.","Todas las opciones anteriores."],a:3,fix:true,w:"6.1.2, 6.1.3 y 9.1.2 piden esa información documentada. En la edición 2026 «debe estar disponible» reemplaza a «mantener» y «conservar».",r:"ISO 14001:2026, 6.1.2, 6.1.3 y 9.1.2"},
+{q:"Una entrada de la REVISIÓN POR LA DIRECCIÓN común a las tres normas es:",o:["Los resultados de las auditorías.","Las listas de verificación de los auditores internos.","Los legajos del personal.","El plan de auditoría del organismo certificador."],a:0,w:"Las tres normas incluyen como entradas los resultados de auditorías, junto con el estado de acciones previas, cambios en cuestiones internas y externas, desempeño, recursos y oportunidades de mejora.",r:"9.3 de "+N3},
+{q:"En ISO 45001, la coordinación con los CONTRATISTAS para identificar peligros y controlar riesgos se requiere en:",o:["8.1.4.2","8.1.3","7.4.3","6.1.2.2"],a:0,w:"8.1.4.2 Contratistas: coordinar los procesos de compras con los contratistas para identificar peligros y evaluar y controlar los riesgos.",r:"ISO 45001:2018, 8.1.4.2"},
+{q:"La necesidad de cambios en el plan durante la auditoría debería:",o:["Revisarse y aprobarse por los responsables del programa y el cliente de la auditoría, y presentarse al auditado.","Decidirla el auditado, que conoce sus procesos.","Evitarse siempre: el plan no puede cambiar.","Decidirla cada auditor del equipo por su cuenta."],a:0,w:"El plan debe ser flexible; los cambios se revisan, se aprueban según corresponda, se presentan al auditado y se documentan.",r:"ISO 19011:2026, 6.4.4"},
+{q:"Si durante la auditoría se recopila evidencia que sugiere un RIESGO INMEDIATO Y SIGNIFICATIVO, el auditor debería:",o:["Comunicarla sin demora al auditado y, según corresponda, al cliente de la auditoría.","Esperar a la reunión de cierre para informarla.","Registrarla sólo en el informe final.","Ignorarla si está fuera del plan de auditoría."],a:0,w:"ISO 19011 pide comunicar sin demora la evidencia de riesgo inmediato y significativo.",r:"ISO 19011:2026, 6.4.4"},
+{q:"En las tres Normas ISO, la organización debe mejorar continuamente:",o:["La idoneidad, adecuación y eficacia del sistema de gestión.","Sólo los productos y servicios.","Sólo el desempeño ambiental.","Sólo los indicadores de accidentabilidad."],a:0,w:"Mejora continua en 10.1 de 9001 y 14001:2026 y en 10.3 de 45001: la conveniencia o idoneidad, adecuación y eficacia del sistema para mejorar el desempeño.",r:"9001/14001:2026 10.1 · 45001:2018 10.3"}
+];
+
+// ===== SECCIÓN 2.1 · Situación de auditoría (elegí 4 de 8, 2,5 puntos c/u) =====
+const SIT=[
+{h:"Usted lidera la Etapa 2 de certificación (9001, 14001 y 45001) en una planta de pinturas. En la reunión de apertura, el Gerente General insiste en que el equipo vea un video institucional de 40 minutos y una presentación sobre cómo integraron el sistema antes de empezar a auditar.",q:"¿Qué cuatro aspectos considera para decidir si acepta?",o:[
+{t:"Cuánto duran el video y la presentación y si hay tiempo previsto en el plan.",ok:1},
+{t:"Si es posible ajustar el plan sin dejar procesos sin auditar.",ok:1},
+{t:"Si aporta comprensión útil del contexto y los procesos de la organización.",ok:1},
+{t:"El impacto en la relación con el auditado si se rechaza la propuesta.",ok:1},
+{t:"Aceptar siempre: el auditado decide cómo empieza la auditoría.",ok:0},
+{t:"Rechazar siempre: todo lo que no está en el plan queda prohibido.",ok:0},
+{t:"Ver el video y dar por auditada la integración del sistema con lo que se muestra.",ok:0},
+{t:"Ver el video y compensar el tiempo omitiendo el proceso de compras.",ok:0}],
+w:"La clave es equilibrar el avance de la auditoría con una relación eficaz con el auditado: tiempo, ajuste del plan, valor para entender el contexto y efecto de la decisión. Una presentación no es evidencia suficiente de conformidad.",r:"ISO 19011:2026, 6.3.2.2 y 6.4.3"},
+{h:"Auditoría de recertificación en un frigorífico. En la apertura, el Gerente propone que el consultor externo que implementó el SGI acompañe al equipo y «responda las preguntas para no hacer perder tiempo a la gente».",q:"¿Qué cuatro acciones o consideraciones son pertinentes?",o:[
+{t:"Aclarar que las preguntas las responden los responsables de cada proceso.",ok:1},
+{t:"Recordar que guías y observadores no deberían influir ni interferir en la auditoría.",ok:1},
+{t:"Definir en la reunión de apertura el rol del consultor (guía u observador) y sus límites.",ok:1},
+{t:"Saber que el líder puede negarse a que participe en ciertas actividades si interfiere.",ok:1},
+{t:"Aceptar: el consultor conoce mejor el sistema que el personal.",ok:0},
+{t:"Pedirle al consultor que proponga las acciones correctivas durante la auditoría.",ok:0},
+{t:"Levantar una no conformidad por haber contratado un consultor.",ok:0},
+{t:"Suspender la auditoría hasta que el consultor se retire de la planta.",ok:0}],
+w:"El guía asiste al equipo, pero la evidencia tiene que salir de quienes hacen el trabajo. El líder define roles en la apertura y puede limitar la participación de quien interfiere.",r:"ISO 19011:2026, 6.4.2 y 6.4.3"},
+{h:"Durante una auditoría combinada en una curtiembre, el auditado avisa que la planta de tratamiento de efluentes, prevista en el plan para la tarde, está detenida por mantenimiento y no se podrá recorrer.",q:"¿Qué cuatro acciones son pertinentes?",o:[
+{t:"Evaluar si se puede reprogramar la actividad dentro de la auditoría.",ok:1},
+{t:"Revisar evidencias alternativas: registros de operación, análisis de vuelco, mantenimiento.",ok:1},
+{t:"Acordar el cambio de plan con el auditado y, según corresponda, con el cliente de la auditoría y documentarlo.",ok:1},
+{t:"Si no se puede auditar, dejar constancia en el informe como área no cubierta.",ok:1},
+{t:"Darla por conforme porque se auditó el año pasado.",ok:0},
+{t:"Levantar una no conformidad al 8.1 por no tener la planta operando.",ok:0},
+{t:"Cancelar toda la auditoría.",ok:0},
+{t:"Auditarla sólo entrevistando al Gerente General.",ok:0}],
+w:"El plan debe ser flexible: se buscan evidencias alternativas, los cambios se acuerdan y documentan y lo no auditado queda informado. Que un equipo esté en mantenimiento no es, por sí mismo, un incumplimiento.",r:"ISO 19011:2026, 6.3.2.2 y 6.4.4"},
+{h:"Recorriendo una obra en construcción, un auditor del equipo ve a un operario trabajando en el borde de una losa, a 6 m de altura, sin arnés ni baranda.",q:"¿Qué cuatro acciones son pertinentes?",o:[
+{t:"Comunicar sin demora la situación al auditado (guía o responsable de la obra).",ok:1},
+{t:"Registrar la evidencia objetiva: lugar, hora, tarea, puesto y condiciones observadas.",ok:1},
+{t:"Indagar cómo el sistema identifica ese peligro y qué controles define para trabajos en altura.",ok:1},
+{t:"Respetar las reglas de seguridad del sitio y no exponerse durante la observación.",ok:1},
+{t:"Esperar a la reunión de cierre para mencionarlo.",ok:0},
+{t:"Incluir en el informe el nombre del operario.",ok:0},
+{t:"Dar instrucciones al operario sobre cómo colocarse el arnés y seguir sin avisar.",ok:0},
+{t:"Retirarse de la obra y dar por terminada la auditoría.",ok:0}],
+w:"Un riesgo inmediato y significativo se comunica sin demora. Después se audita el sistema: peligros, controles, competencia. La evidencia se registra con precisión y sin nombres de personas.",r:"ISO 19011:2026, 6.4.4 y 6.4.7"},
+{h:"En la Etapa 1 de una empresa química, la revisión de la información documentada muestra que el alcance declarado del SGI excluye el depósito de productos inflamables, ubicado dentro del mismo predio.",q:"¿Qué cuatro acciones son pertinentes?",o:[
+{t:"Indagar la justificación de la exclusión al determinar el alcance.",ok:1},
+{t:"Confirmar con el auditado y el cliente de la auditoría cuál es el alcance acordado.",ok:1},
+{t:"Evaluar si en el depósito hay aspectos ambientales o peligros significativos que afectan los resultados previstos.",ok:1},
+{t:"Considerar el efecto en la planificación de la Etapa 2 (plan, tiempos, viabilidad).",ok:1},
+{t:"Aceptar el alcance sin preguntar: lo decide la organización.",ok:0},
+{t:"Auditar igualmente el depósito sin acuerdo previo.",ok:0},
+{t:"Redefinir usted mismo el alcance del certificado.",ok:0},
+{t:"Calificar el hallazgo como no conformidad mayor sin indagar.",ok:0}],
+w:"El alcance (4.3) no puede excluir actividades que afecten la capacidad de lograr los resultados previstos. En Etapa 1 se aclara con el auditado y el cliente, y se ajusta la planificación.",r:"4.3 de "+N3+" · ISO 19011:2026, 6.2.3 y 6.3.1"},
+{h:"Usted coordina una auditoría interna. Un auditor en formación pide auditar el proceso de compras, donde trabajó hasta hace seis meses, porque «lo conoce de memoria».",q:"¿Qué cuatro consideraciones son pertinentes?",o:[
+{t:"Asegurar la objetividad y la imparcialidad: no debería auditar su propio trabajo.",ok:1},
+{t:"Reasignar las tareas considerando independencia y competencia.",ok:1},
+{t:"Que un auditor en formación audite acompañado y supervisado.",ok:1},
+{t:"Aprovechar su conocimiento en otro proceso, donde no tenga conflicto de interés.",ok:1},
+{t:"Aceptar: conocer el proceso hace la auditoría más rápida.",ok:0},
+{t:"Dejar que decida él las no conformidades de compras.",ok:0},
+{t:"Excluir compras del alcance del programa.",ok:0},
+{t:"Pedir al jefe de compras que elija al auditor.",ok:0}],
+w:"La selección de auditores debe asegurar la objetividad y la imparcialidad (9.2.2 b) y el líder asigna tareas teniendo en cuenta la imparcialidad y la competencia.",r:"9.2.2 de las normas ISO · ISO 19011:2026, 4.6 y 6.3.3"}
+];
+
+// ===== SECCIÓN 2.2 · Cambio en la organización (elegí 5 temas, 2 puntos c/u) =====
+const CAM=[
+{h:"Una distribuidora de mercaderías con SGI certificado incorporó hace cuatro meses diez camiones eléctricos y una estación de carga propia en su depósito.",o:[
+{t:"Planificación del cambio · 6.3 (9001 y 14001); 8.1.3 (45001)",ok:1},
+{t:"Nuevos peligros (riesgo eléctrico, incendio de baterías) y evaluación de riesgos · 6.1.2.1 y 6.1.2.2 (45001)",ok:1},
+{t:"Nuevos aspectos ambientales (consumo eléctrico, baterías fuera de uso) · 6.1.2 (14001)",ok:1},
+{t:"Nuevas situaciones de emergencia y respuesta planificada · 8.2 (14001 y 45001)",ok:1},
+{t:"Competencia de choferes y mecánicos en la nueva tecnología · 7.2 (las tres)",ok:1},
+{t:"Requisitos legales de la estación de carga · 6.1.3 (14001 y 45001)",ok:1},
+{t:"Nuevos peligros eléctricos · 6.1.2 (14001)",ok:0,x:"Los peligros SST se tratan en 45001 (6.1.2.1); el 6.1.2 de 14001 es aspectos ambientales."},
+{t:"Consulta a los trabajadores no directivos · 5.4 (14001)",ok:0,x:"5.4 Consulta y participación es de 45001; 14001 no tiene ese apartado."},
+{t:"Propiedad del cliente · 8.5.3 (9001)",ok:0,x:"No tiene relación con el cambio descrito."}],
+w:"Enfoque holístico: cambio planificado, peligros, aspectos, emergencias, competencia y requisitos legales, cubriendo las tres normas con la cláusula correcta.",r:N3},
+{h:"Una fábrica de alimentos cambió sus envases plásticos por un envase compostable de un nuevo proveedor del exterior.",o:[
+{t:"Evaluación y selección del nuevo proveedor de envases · 8.4.1 (9001)",ok:1},
+{t:"Requisitos comunicados al proveedor (calidad y ambientales) · 8.4.3 (9001); 8.1 (14001)",ok:1},
+{t:"Control de los cambios en la línea de envasado · 8.5.6 (9001)",ok:1},
+{t:"Aspectos ambientales con perspectiva de ciclo de vida (disposición final del envase) · 6.1.2 (14001)",ok:1},
+{t:"Información sobre impactos en el uso y la disposición final del envase · 8.1 d) (14001)",ok:1},
+{t:"Requisitos legales del envase en contacto con alimentos · 8.2.2 (9001)",ok:1},
+{t:"Nuevos peligros en la línea por el cambio de material · 8.1.3 y 6.1.2.1 (45001)",ok:1},
+{t:"Aspectos ambientales del envase · 6.1.2.1 (45001)",ok:0,x:"El 6.1.2.1 de 45001 es identificación de peligros; los aspectos van por 14001 6.1.2."},
+{t:"Calibración de los termómetros de la cámara · 7.1.5 (9001)",ok:0,x:"No surge del cambio de envase."},
+{t:"Investigación de incidentes del año anterior · 10.2 (45001)",ok:0,x:"No tiene relación con el cambio."}],
+w:"El cambio de proveedor y de material toca compras, control de cambios, ciclo de vida y requisitos legales del producto, además de los peligros de la línea.",r:N3},
+{h:"Una constructora empezó a contratar el montaje y desmontaje de andamios a una empresa especializada.",o:[
+{t:"Coordinación con el contratista para identificar peligros y controlar riesgos · 8.1.4.2 (45001)",ok:1},
+{t:"Criterios de evaluación y selección del contratista · 8.4.1 (9001); 8.1.4.2 (45001)",ok:1},
+{t:"Tipo y alcance del control sobre el servicio contratado · 8.4.2 (9001)",ok:1},
+{t:"Comunicación de requisitos al contratista · 8.4.3 (9001); 8.1 (14001); 8.1.4.2 (45001)",ok:1},
+{t:"Competencia del personal del contratista para trabajo en altura · 8.4.3 c) (9001); 7.2 (45001)",ok:1},
+{t:"Emergencias en altura (rescate, caída de materiales) · 8.2 (45001)",ok:1},
+{t:"Gestión del cambio antes de implementarlo · 8.1.3 (45001)",ok:1},
+{t:"Aspectos ambientales del andamio · 6.1.2 (45001)",ok:0,x:"El 6.1.2 de 45001 trata peligros y oportunidades; los aspectos van por 14001."},
+{t:"Satisfacción del cliente con la estética de la fachada · 9.1.2 (9001)",ok:0,x:"No surge de la tercerización de andamios."},
+{t:"Programa de auditoría del organismo certificador · 9.2 (9001)",ok:0,x:"El 9.2 es la auditoría interna de la organización, no la del certificador."}],
+w:"Tercerizar un proceso exige controlarlo en las tres normas: selección, requisitos, control, competencia, coordinación SST y emergencias.",r:N3},
+{h:"Un laboratorio de análisis incorporó un equipo nuevo que usa reactivos tóxicos y abrió un turno nocturno.",o:[
+{t:"Planificación del cambio · 6.3 (9001 y 14001); 8.1.3 (45001)",ok:1},
+{t:"Calibración o verificación del nuevo equipo · 7.1.5 (9001)",ok:1},
+{t:"Peligros del reactivo y del trabajo nocturno (fatiga) · 6.1.2.1 (45001)",ok:1},
+{t:"Residuos de reactivos como nuevo aspecto ambiental · 6.1.2 (14001)",ok:1},
+{t:"Competencia del personal del turno nocturno · 7.2 (las tres)",ok:1},
+{t:"Emergencias por derrame de reactivo de noche · 8.2 (14001 y 45001)",ok:1},
+{t:"Actualización de la información documentada del nuevo método · 7.5.2 (las tres)",ok:1},
+{t:"Peligros del reactivo · 6.1.2 (14001)",ok:0,x:"Los peligros SST se tratan en 45001."},
+{t:"Revisión de la política de precios · 5.2 (9001)",ok:0,x:"La política de la calidad no es la política comercial."},
+{t:"Requisitos de diseño del edificio · 8.3 (9001)",ok:0,x:"No surge del cambio descrito."}],
+w:"Equipo nuevo + reactivo + turno nocturno: cambio planificado, medición, peligros, aspectos, competencia, emergencias e información documentada.",r:N3},
+{h:"Una metalúrgica trasladó toda su producción a un nuevo predio en otro parque industrial.",o:[
+{t:"Actualización de cuestiones del contexto y del alcance · 4.1 y 4.3 (las tres)",ok:1},
+{t:"Nuevos aspectos ambientales y condiciones ambientales del predio · 6.1.2 (14001)",ok:1},
+{t:"Nuevos requisitos legales (habilitaciones, permisos) · 6.1.3 (14001 y 45001)",ok:1},
+{t:"Infraestructura y ambiente para la operación · 7.1.3 y 7.1.4 (9001)",ok:1},
+{t:"Plan de emergencias del nuevo predio y simulacros · 8.2 (14001 y 45001)",ok:1},
+{t:"Identificación de peligros del nuevo layout · 6.1.2.1 (45001)",ok:1},
+{t:"Gestión del cambio · 6.3 (9001 y 14001); 8.1.3 (45001)",ok:1},
+{t:"Nuevos aspectos ambientales · 6.1.2.1 (45001)",ok:0,x:"Cláusula equivocada: los aspectos van por 14001 6.1.2."},
+{t:"Listas de verificación del auditor externo · 9.2 (9001)",ok:0,x:"No es un requisito para el auditado."},
+{t:"Reclamos de garantía de hace tres años · 8.5.5 (9001)",ok:0,x:"No surge del traslado."}],
+w:"Un traslado cambia contexto, alcance, aspectos, peligros, requisitos legales, infraestructura y emergencias.",r:N3}
+];
+
+// ===== SECCIÓN 2.3 · Enumerá (dos listas por partida, elegí 3, 5 puntos c/u) =====
+const ENU=[
+{q:"Criterios que la organización podría usar para determinar qué ASPECTOS AMBIENTALES son SIGNIFICATIVOS:",o:[
+{t:"Magnitud, severidad o duración del impacto.",ok:1},{t:"Frecuencia o probabilidad de ocurrencia del aspecto.",ok:1},{t:"Requisitos legales o preocupaciones de las partes interesadas.",ok:1},
+{t:"El costo de controlarlo, para bajar su significancia.",ok:0},{t:"La antigüedad del personal del área.",ok:0},{t:"Que figure en la matriz del año anterior.",ok:0}],
+w:"Los criterios pueden referirse al aspecto (tipo, tamaño, frecuencia), al impacto (magnitud, severidad, duración, exposición) o a cuestiones organizacionales como requisitos legales; estos últimos no deberían disminuir la significancia.",r:"ISO 14001:2026, 6.1.2 y A.6.1.2"},
+{q:"Criterios que la organización debe considerar para determinar la FRECUENCIA de sus AUDITORÍAS INTERNAS:",o:[
+{t:"La importancia de los procesos involucrados.",ok:1},{t:"Los cambios que afectan a la organización.",ok:1},{t:"Los resultados de las auditorías previas.",ok:1},
+{t:"La preferencia del responsable de cada área.",ok:0},{t:"La cantidad de documentos de cada proceso.",ok:0},{t:"Sólo la fecha de vencimiento del certificado.",ok:0}],
+w:"Son los tres factores que piden las normas al establecer el programa de auditoría interna.",r:"9.2.2 de "+N3},
+{q:"Tipos de CONTROLES, según la jerarquía, para reducir los RIESGOS para la SST:",o:[
+{t:"Sustituir por procesos, materiales o equipos menos peligrosos.",ok:1},{t:"Controles de ingeniería y reorganización del trabajo.",ok:1},{t:"Controles administrativos, incluida la formación.",ok:1},
+{t:"Que el trabajador firme que asume el riesgo.",ok:0},{t:"Aumentar el seguro de riesgos del trabajo como única medida.",ok:0},{t:"Pagar un adicional por tarea riesgosa.",ok:0}],
+w:"Jerarquía: eliminar, sustituir, ingeniería y reorganización, administrativos (incluida formación) y EPP adecuados.",r:"ISO 45001:2018, 8.1.2"},
+{q:"Maneras de tratar un PRODUCTO NO CONFORME detectado en la inspección final:",o:[
+{t:"Corrección, con nueva verificación.",ok:1},{t:"Separación, contención, devolución o suspensión de la provisión.",ok:1},{t:"Autorización para su aceptación bajo concesión.",ok:1},
+{t:"Despacharlo y reponerlo si el cliente reclama.",ok:0},{t:"Destruirlo sin dejar registro.",ok:0},{t:"Modificar la especificación del cliente sin su acuerdo.",ok:0}],
+w:"8.7: corrección; separación, contención, devolución o suspensión; información al cliente; aceptación bajo concesión. Si se corrige, hay que verificar la conformidad.",r:"ISO 9001:2026, 8.7"},
+{q:"PROPÓSITOS de la reunión de apertura:",o:[
+{t:"Confirmar el acuerdo de los participantes sobre el plan.",ok:1},{t:"Presentar al equipo auditor y sus roles.",ok:1},{t:"Asegurar que se pueden realizar las actividades planificadas.",ok:1},
+{t:"Presentar los hallazgos preliminares.",ok:0},{t:"Acordar las acciones correctivas.",ok:0},{t:"Revisar las listas de verificación con el auditado.",ok:0}],
+w:"Son los tres propósitos que enumera ISO 19011.",r:"ISO 19011:2026, 6.4.3"},
+{q:"ENTRADAS de la revisión por la dirección comunes a las tres normas:",o:[
+{t:"Estado de las acciones de revisiones previas.",ok:1},{t:"Cambios en las cuestiones externas e internas.",ok:1},{t:"Resultados de las auditorías.",ok:1},
+{t:"Listas de verificación de los auditores.",ok:0},{t:"Legajos del personal.",ok:0},{t:"Plan de auditoría del organismo certificador.",ok:0}],
+w:"También: desempeño (no conformidades, seguimiento y medición), adecuación de recursos y oportunidades de mejora.",r:"9.3 de "+N3},
+{q:"RESPONSABILIDADES del guía designado por el auditado:",o:[
+{t:"Ayudar a identificar a las personas a entrevistar y confirmar horarios.",ok:1},{t:"Acordar el acceso a ubicaciones específicas.",ok:1},{t:"Asegurar que el equipo conozca las reglas de SST, ambiente y acceso.",ok:1},
+{t:"Responder en lugar del entrevistado.",ok:0},{t:"Decidir qué procesos se auditan.",ok:0},{t:"Redactar los hallazgos con el auditor.",ok:0}],
+w:"También puede ser testigo de la auditoría y aportar aclaraciones; no debería influir ni interferir.",r:"ISO 19011:2026, 6.4.2"},
+{q:"Contenidos del PLAN de auditoría:",o:[
+{t:"Objetivos, alcance y criterios.",ok:1},{t:"Ubicaciones, fechas, horarios y duración.",ok:1},{t:"Métodos de auditoría, incluido el muestreo.",ok:1},
+{t:"Hallazgos esperados.",ok:0},{t:"Acciones correctivas sugeridas.",ok:0},{t:"Resultados de la revisión por la dirección.",ok:0}],
+w:"También: roles del equipo, guías y observadores, y asignación de recursos según riesgos y oportunidades.",r:"ISO 19011:2026, 6.3.2.2"},
+{q:"Temas en los que ISO 45001 pide la PARTICIPACIÓN de los trabajadores no directivos:",o:[
+{t:"Identificación de peligros y evaluación de riesgos y oportunidades.",ok:1},{t:"Requisitos de competencia y necesidades de formación.",ok:1},{t:"Investigación de incidentes y no conformidades y determinación de acciones correctivas.",ok:1},
+{t:"Fijación de los precios de venta.",ok:0},{t:"Elección del organismo certificador.",ok:0},{t:"Aprobación de los estados contables.",ok:0}],
+w:"5.4 e) también incluye los mecanismos de consulta, qué comunicar y cómo, y las medidas de control.",r:"ISO 45001:2018, 5.4 e)"},
+{q:"Acciones que exigen las normas cuando ocurre una NO CONFORMIDAD:",o:[
+{t:"Reaccionar: controlarla, corregirla y hacer frente a las consecuencias.",ok:1},{t:"Determinar las causas y si existen no conformidades similares.",ok:1},{t:"Revisar la eficacia de las acciones correctivas tomadas.",ok:1},
+{t:"Sancionar al responsable como única acción.",ok:0},{t:"Cerrar la NC al implementar la acción, sin verificar.",ok:0},{t:"Esperar a la próxima auditoría externa.",ok:0}],
+w:"La secuencia común: reaccionar, analizar causas, implementar, revisar eficacia y, si hace falta, actualizar riesgos y cambiar el sistema.",r:"10.2 de "+N3},
+{q:"FUENTES para entender la SATISFACCIÓN DEL CLIENTE:",o:[
+{t:"Encuestas y reuniones con clientes.",ok:1},{t:"Quejas y reclamaciones por garantía.",ok:1},{t:"Felicitaciones, informes de agentes comerciales o redes sociales.",ok:1},
+{t:"Cantidad de horas extra del personal de ventas.",ok:0},{t:"Resultados de la evaluación de compliance.",ok:0},{t:"Índice de accidentes del depósito.",ok:0}],
+w:"La nota de 9.1.2 lista estas fuentes; la organización determina los métodos para obtener y revisar la información.",r:"ISO 9001:2026, 9.1.2"}
+];
+
+// ===== SECCIÓN 2.4 · Lista de verificación (5 acciones: elegí la cláusula, 2 puntos c/u) =====
+const LVT=[
+{tema:"REQUISITOS LEGALES",acts:[
+{t:"¿La política incluye el compromiso de cumplir los requisitos legales y otros requisitos u obligaciones de compliance?",c:"5.2 (14001 y 45001)"},
+{t:"¿Cómo determinan y acceden a los requisitos legales asociados a sus aspectos ambientales y peligros?",c:"6.1.3 (14001 y 45001)"},
+{t:"¿Cómo determinan los requisitos legales del producto antes de comprometerse con el cliente?",c:"8.2.2 y 8.2.3 (9001)"},
+{t:"¿Los requisitos legales se consideran como entradas del diseño y desarrollo?",c:"8.3.3 (9001)"},
+{t:"¿Con qué frecuencia evalúan el cumplimiento y qué información documentada lo evidencia?",c:"9.1.2 (14001 y 45001)"},
+{t:"¿Tienen en cuenta los requisitos legales al establecer los procesos de comunicación?",c:"7.4 (14001 y 45001)"},
+{t:"¿Cómo reaccionan ante un incumplimiento legal y analizan sus causas?",c:"10.2 (las tres)"},
+{t:"¿Cómo consultan a los trabajadores no directivos sobre cómo cumplir los requisitos legales?",c:"5.4 (45001)"},
+{t:"¿Cómo planifican acciones para abordar los requisitos legales y evalúan su eficacia?",c:"6.1.4 (45001); 6.1.5 (14001)"}]},
+{tema:"EMERGENCIAS",acts:[
+{t:"¿Cómo determinaron las situaciones de emergencia potenciales?",c:"6.1.2 (14001); 6.1.2.1 (45001)"},
+{t:"¿Existe una respuesta planificada para cada emergencia identificada, incluidos primeros auxilios?",c:"8.2 a) (45001)"},
+{t:"¿Se ponen a prueba periódicamente las acciones de respuesta (simulacros)?",c:"8.2 d) (14001); 8.2 c) (45001)"},
+{t:"¿Se comunica la información pertinente a contratistas, visitantes y servicios de emergencia?",c:"8.2 f) (45001)"},
+{t:"¿Qué competencia tienen los brigadistas y cómo se evaluó?",c:"7.2 (las tres)"},
+{t:"¿Se analizaron los riesgos de disrupción que afectan la provisión de productos y servicios?",c:"6.1.2 (9001)"},
+{t:"Tras una emergencia real, ¿se investigó y se tomaron acciones correctivas?",c:"10.2 (las tres)"},
+{t:"¿Se revisan y actualizan los planes después de los simulacros?",c:"8.2 e) (14001); 8.2 d) (45001)"}]},
+{tema:"PROVEEDORES EXTERNOS Y CONTRATISTAS",acts:[
+{t:"¿Qué criterios usan para evaluar, seleccionar, hacer el seguimiento y reevaluar a los proveedores externos?",c:"8.4.1 (9001)"},
+{t:"¿Qué controles aplican al proceso suministrado externamente y a sus salidas?",c:"8.4.2 (9001)"},
+{t:"¿Qué requisitos comunican al proveedor, incluida la competencia de su personal?",c:"8.4.3 (9001)"},
+{t:"¿Qué requisitos ambientales determinan para las compras y cómo los comunican a los contratistas?",c:"8.1 (14001)"},
+{t:"¿Cómo coordinan con los contratistas la identificación de peligros y el control de riesgos?",c:"8.1.4.2 (45001)"},
+{t:"¿Cómo controlan las funciones y procesos contratados externamente?",c:"8.1.4.3 (45001)"},
+{t:"¿Consultan a los trabajadores no directivos sobre los controles para contratistas?",c:"5.4 (45001)"},
+{t:"¿Cómo comunican a contratistas y visitantes la información de emergencias?",c:"8.2 f) (45001)"}]},
+{tema:"COMPETENCIA Y TOMA DE CONCIENCIA",acts:[
+{t:"¿Cómo determinan la competencia necesaria de quienes trabajan bajo su control?",c:"7.2 (las tres)"},
+{t:"¿El personal conoce la política y su contribución a la eficacia del sistema?",c:"7.3 (las tres)"},
+{t:"¿Cómo determinan, mantienen y ponen a disposición los conocimientos de la organización?",c:"7.1.6 (9001)"},
+{t:"¿El personal conoce los aspectos ambientales significativos asociados a su trabajo?",c:"7.3 b) (14001)"},
+{t:"¿Los trabajadores saben que pueden alejarse de situaciones de peligro inminente sin represalias?",c:"7.3 f) (45001)"},
+{t:"¿Participan los trabajadores no directivos en definir necesidades de formación?",c:"5.4 (45001)"},
+{t:"¿Cómo se asegura la alta dirección de que haya recursos para la formación?",c:"5.1 y 7.1 (las tres)"},
+{t:"¿Cómo comunican internamente los cambios del sistema de gestión?",c:"7.4 (las tres)"}]},
+{tema:"OBJETIVOS",acts:[
+{t:"¿Los objetivos son coherentes con la política y medibles, y se comunican?",c:"6.2 (6.2.1 en 14001)"},
+{t:"¿Qué se hará, con qué recursos, quién es responsable, cuándo y cómo se evaluarán los resultados?",c:"6.2.2 (las tres)"},
+{t:"¿Los objetivos ambientales tienen en cuenta los aspectos significativos y las obligaciones de compliance?",c:"6.2.1 (14001)"},
+{t:"¿Se consultó a los trabajadores no directivos para establecer los objetivos de la SST?",c:"5.4 (45001)"},
+{t:"¿Cómo se analiza el grado de logro en la revisión por la dirección?",c:"9.3 (las tres)"},
+{t:"¿Qué indicadores usan para el seguimiento del desempeño?",c:"9.1 (las tres)"},
+{t:"¿Cómo se asegura la alta dirección de que se establezcan los objetivos?",c:"5.1 (las tres)"},
+{t:"¿Qué acciones toman cuando no se logran los objetivos?",c:"9.3.3 (14001); 10.2 (las tres)"}]}
+];
+
+// ===== SECCIÓN 3 · Escenarios (NC o seguir investigando, 15 puntos por norma) =====
+const ESC=[
+{t:"Planta de galvanizado",p:[
+"Usted realiza una auditoría de certificación Etapa 2 de ISO 9001, 14001 y 45001 en una planta que galvaniza en caliente estructuras metálicas.",
+"En el sector de decapado, donde las piezas se sumergen en piletas con ácido clorhídrico, el procedimiento PO-12 Rev. 3 «Trasvase de ácidos» exige careta facial, guantes de nitrilo y delantal antiácido. Usted observa a un operario trasvasando ácido de un bidón a la pileta 2 con guantes y delantal, pero sin careta facial. El supervisor explica que las caretas «se terminaron hace dos semanas» y que la compra está demorada.",
+"Junto a las piletas hay una bandeja de contención con unos 5 cm de líquido. El supervisor comenta que «es agua de lluvia que entra por el techo» y le muestra que la matriz de aspectos ambientales incluye el derrame de ácido como aspecto significativo.",
+"En el laboratorio de control final revisa el registro de espesores. El pedido del cliente especifica un espesor mínimo de zinc de 85 µm. El lote 4521, medido con 78 µm, figura como «liberado» con la firma del jefe de laboratorio y fue despachado el 02/11. No hay ninguna autorización del cliente para aceptarlo."],
+n:{
+"9001":{v:"NC",cl:{o:["8.6 Liberación de los productos y servicios","7.1.5.2 Trazabilidad de los resultados de medición","8.2.1 Comunicación con el cliente","9.1.2 Satisfacción del cliente"],w:"El lote se liberó sin completar satisfactoriamente las disposiciones planificadas y sin aprobación del cliente. El 8.7 (salidas no conformes) es una alternativa aceptable."},
+ red:{o:["Desvío: No en todos los casos se evidenció que la liberación al cliente se realice una vez completadas satisfactoriamente las disposiciones planificadas o con su aprobación. Evidencia: registro de espesores del laboratorio de control final: lote 4521 con 78 µm (pedido: mínimo 85 µm) figura como «liberado» y fue despachado el 02/11; no hay autorización del cliente.","Desvío: El jefe de laboratorio libera siempre lotes fuera de especificación. Evidencia: lo admitió el supervisor.","Desvío: Se recomienda implementar una doble firma de liberación para evitar despachar lotes defectuosos. Evidencia: lote 4521."],w:"La correcta cita el requisito en negativo y una evidencia precisa (registro, lote, valor medido vs especificación, fecha). Las otras usan «siempre», se basan en dichos sin verificar o proponen una solución."},
+ lv:[{t:"8.6 · Verificar las disposiciones planificadas para la liberación y quién la autoriza.",ok:1},{t:"8.7 · Verificar cómo identifican y controlan los lotes fuera de especificación.",ok:1},{t:"8.2.3 · Verificar cómo revisaron el requisito de espesor del pedido.",ok:1},{t:"8.2.1 · Verificar si se informó al cliente y si hubo concesión.",ok:1},{t:"7.1.5 · Verificar la calibración del medidor de espesores.",ok:1},{t:"10.2 · Verificar si el despacho se trató como no conformidad y se analizaron causas.",ok:1},{t:"6.1.2 (14001) · Verificar la matriz de aspectos del decapado.",ok:0},{t:"8.1.2 (45001) · Verificar la jerarquía de controles del trasvase.",ok:0},{t:"5.4 (9001) · Verificar la consulta a los trabajadores.",ok:0},{t:"8.5.3 · Verificar la propiedad del cliente en el depósito.",ok:0}]},
+"14001":{v:"SI",lv:[
+{t:"8.1 · Verificar los criterios para inspeccionar y vaciar la bandeja de contención — procedimiento y registros de inspección.",ok:1},
+{t:"6.1.2 · Verificar si la matriz considera condiciones anormales (ingreso de lluvia, rebalse de la bandeja) — matriz vigente.",ok:1},
+{t:"9.1.1 · Verificar el seguimiento del líquido acumulado (pH, análisis) — registros de medición.",ok:1},
+{t:"8.2 · Verificar el plan de respuesta ante derrames de ácido y sus pruebas — plan y registros de simulacro.",ok:1},
+{t:"6.1.3 · Verificar las obligaciones de compliance sobre almacenamiento de sustancias peligrosas y vuelcos — matriz legal.",ok:1},
+{t:"9.1.2 · Verificar la última evaluación de compliance de esas obligaciones — registro de evaluación.",ok:1},
+{t:"7.3 · Verificar si los operarios conocen el aspecto significativo de su tarea — entrevistas.",ok:1},
+{t:"5.4 (14001) · Verificar la consulta a los trabajadores no directivos.",ok:0,x:"5.4 Consulta y participación es de 45001."},
+{t:"6.1.2 (14001) · Verificar el uso de careta facial en el trasvase.",ok:0,x:"Es un control SST, no ambiental."},
+{t:"8.6 (9001) · Verificar la liberación del lote 4521.",ok:0,x:"Es un tema de calidad, no ambiental."}],
+ w:"El líquido en la bandeja no prueba un incumplimiento: no se sabe qué es ni qué exige el control operacional. Hay que seguir investigando."},
+"45001":{v:"NC",cl:{o:["8.1.1 Planificación y control operacional · Generalidades","6.1.2.1 Identificación de peligros","5.4 Consulta y participación de los trabajadores","8.2 Preparación y respuesta ante emergencias"],w:"El criterio existe (PO-12 exige careta) y no se implementa el control de acuerdo con él: 8.1.1 b)."},
+ red:{o:["Desvío: Se evidenció que, en algunos casos, la organización no implementa el control de los procesos de acuerdo con los criterios establecidos. Evidencia: en el sector de decapado se observó a un operario trasvasando ácido clorhídrico a la pileta 2 sin la careta facial que exige el PO-12 Rev. 3; el supervisor declaró que no hay caretas desde hace dos semanas.","Desvío: El operario trabaja de forma irresponsable y sin careta. Evidencia: observación en decapado.","Desvío: La organización no identificó los peligros del trasvase de ácidos. Evidencia: operario sin careta."],w:"La correcta vincula el requisito (8.1.1 b), el criterio (PO-12 Rev. 3) y la observación precisa. Las otras califican a la persona o plantean un desvío que la evidencia contradice: el peligro sí está identificado, porque el procedimiento exige la careta."},
+ lv:[{t:"8.1.1 · Observar otros trasvases y verificar que se aplique el PO-12.",ok:1},{t:"7.1 · Verificar la disponibilidad de EPP y el estado de la compra de caretas.",ok:1},{t:"6.1.2.2 · Verificar la evaluación del riesgo del trasvase.",ok:1},{t:"8.1.2 · Verificar si se evaluaron controles de mayor jerarquía (trasvase con bomba).",ok:1},{t:"7.2 · Verificar la formación de los operarios en manejo de ácidos.",ok:1},{t:"5.4 · Verificar la participación de los trabajadores en la determinación de controles.",ok:1},{t:"6.1.2 (14001) · Verificar los aspectos del decapado.",ok:0},{t:"8.6 (9001) · Verificar la liberación del lote 4521.",ok:0},{t:"9.1.2 (9001) · Verificar la satisfacción del cliente.",ok:0},{t:"8.5.3 (45001) · Verificar la propiedad del cliente.",ok:0}]}}},
+{t:"Bodega en plena vendimia",p:[
+"Auditoría de recertificación de ISO 9001, 14001 y 45001 en una bodega que elabora vinos finos, en plena vendimia.",
+"En la entrevista, el enólogo jefe comenta que este año cambiaron el proveedor de levaduras secas por uno más económico y que dos tanques tuvieron «fermentaciones más lentas de lo normal», que están siguiendo.",
+"En la sala de fermentación, usted observa a un operario ingresando por la boca de hombre a una pileta de cemento vacía para limpiarla. La matriz IPER del sector (Rev. 4, 10/02/2026) lista «piso húmedo», «manipulación de mangueras» y «ruido de bombas»; no figuran la atmósfera con dióxido de carbono ni el ingreso a espacios confinados. El jefe de bodega confirma que la limpieza interior de piletas se hace todas las semanas durante la vendimia.",
+"En el registro de evaluación de compliance ambiental del 15/03/2026, el permiso municipal de vuelco de efluentes figura como «cumple». El permiso archivado (N.° 233) venció el 31/01/2026 y no hay constancia de trámite de renovación. El responsable ambiental dice que «el municipio siempre demora»."],
+n:{
+"9001":{v:"SI",lv:[
+{t:"8.4.1 · Verificar cómo evaluaron y seleccionaron al nuevo proveedor de levaduras — registros de evaluación.",ok:1},
+{t:"8.4.2 · Verificar los controles de recepción de las levaduras — certificados, análisis.",ok:1},
+{t:"6.3 / 8.5.6 · Verificar si el cambio de insumo se planificó y controló — registros del cambio.",ok:1},
+{t:"8.5.1 · Verificar el seguimiento de parámetros de fermentación en los tanques afectados — planillas de densidad y temperatura.",ok:1},
+{t:"8.7 · Verificar cómo identifican y controlan el vino de esos tanques si no cumple — registros de tratamiento.",ok:1},
+{t:"9.1.3 · Verificar el análisis de los datos de fermentación — informes de análisis.",ok:1},
+{t:"7.1.5 · Verificar la calibración de densímetros y termómetros — certificados.",ok:1},
+{t:"9.2.2 · Verificar la competencia de los auditores internos.",ok:0,x:"No surge del escenario."},
+{t:"6.1.2.1 (9001) · Verificar los peligros de la limpieza de piletas.",ok:0,x:"Los peligros se tratan en 45001."},
+{t:"8.5.3 · Verificar la propiedad del cliente en la bodega.",ok:0,x:"No surge del escenario."}],
+ w:"Un cambio de proveedor y fermentaciones lentas no prueban un incumplimiento: hay que indagar compras, cambios, control del proceso y producto no conforme."},
+"14001":{v:"NC",cl:{o:["9.1.2 Evaluación de compliance","6.1.3 Obligaciones de compliance","8.1 Planificación y control operacional","7.4.3 Comunicación externa"],w:"La obligación está identificada (6.1.3), pero la evaluación la califica mal y no se emprendieron acciones: 9.1.2 b)."},
+ red:{o:["Desvío: Se evidenció que la organización no evalúa adecuadamente el cumplimiento de sus obligaciones de compliance ni emprende las acciones necesarias. Evidencia: el registro de evaluación de compliance del 15/03/2026 califica como «cumple» el permiso municipal de vuelco; el permiso N.° 233 venció el 31/01/2026 y no hay constancia de trámite de renovación.","Desvío: La bodega contamina con sus efluentes sin permiso. Evidencia: permiso vencido.","Desvío: El responsable ambiental declaró que el municipio siempre demora; se recomienda iniciar el trámite con anticipación. Evidencia: permiso N.° 233."],w:"La correcta describe el desvío con el requisito y una evidencia verificable (registro con fecha, permiso con número y vencimiento). Las otras afirman algo no observado (contaminación) o proponen soluciones."},
+ lv:[{t:"9.1.2 · Verificar el método y la frecuencia de la evaluación de compliance.",ok:1},{t:"6.1.3 · Verificar las obligaciones sobre vuelco de efluentes.",ok:1},{t:"9.1.1 · Verificar los análisis de efluentes frente a los límites.",ok:1},{t:"8.1 · Verificar el control operacional de la planta de efluentes.",ok:1},{t:"7.4.3 · Verificar la comunicación con la autoridad.",ok:1},{t:"9.3 · Verificar si el estado de cumplimiento se trató en la revisión por la dirección.",ok:1},{t:"6.1.2.1 (45001) · Verificar los peligros en piletas.",ok:0},{t:"8.4.1 (9001) · Verificar el proveedor de levaduras.",ok:0},{t:"5.4 (14001) · Verificar la consulta a los trabajadores.",ok:0},{t:"8.5.2 (9001) · Verificar la trazabilidad de los vinos.",ok:0}]},
+"45001":{v:"NC",cl:{o:["6.1.2.1 Identificación de peligros","8.1.1 Planificación y control operacional · Generalidades","10.2 Incidentes, no conformidades y acciones correctivas","5.4 Consulta y participación de los trabajadores"],w:"La tarea es rutinaria y el peligro no está identificado en la matriz: 6.1.2.1."},
+ red:{o:["Desvío: Se evidenció que la organización no identifica todos los peligros de sus actividades rutinarias. Evidencia: la matriz IPER de fermentación (Rev. 4, 10/02/2026) no incluye la atmósfera con CO₂ ni el ingreso a espacios confinados; el jefe de bodega declaró que la limpieza interior de piletas es semanal en vendimia y se observó a un operario ingresando a una pileta.","Desvío: La organización no tiene matriz de peligros en fermentación. Evidencia: observación en sala de fermentación.","Desvío: Se evidenció falta de cultura preventiva en la jefatura de bodega. Evidencia: operario dentro de una pileta."],w:"La correcta señala la omisión concreta en un documento identificado (revisión y fecha) y la vincula con la tarea observada. Las otras contradicen la evidencia (la matriz existe) o emiten juicios."},
+ lv:[{t:"6.1.2.1 · Verificar la identificación de peligros de la limpieza de piletas.",ok:1},{t:"8.1.1 · Verificar si existe permiso de trabajo y medición de gases.",ok:1},{t:"8.1.2 · Verificar controles de ingeniería (ventilación forzada).",ok:1},{t:"7.2 · Verificar la formación en espacios confinados.",ok:1},{t:"8.2 · Verificar el plan de rescate en espacios confinados.",ok:1},{t:"5.4 · Verificar la participación de los trabajadores en la identificación de peligros.",ok:1},{t:"9.1.2 (14001) · Verificar la evaluación de compliance del vuelco.",ok:0},{t:"8.4.1 (9001) · Verificar el proveedor de levaduras.",ok:0},{t:"7.1.5 (9001) · Verificar los densímetros.",ok:0},{t:"6.1.2 (14001) · Verificar los aspectos de la vendimia.",ok:0}]}}},
+{t:"Redes de gas en la vía pública",p:[
+"Auditoría de seguimiento de ISO 9001, 14001 y 45001 a una empresa que construye y repara redes de distribución de gas natural en la vía pública.",
+"Usted acompaña a una cuadrilla en la reparación de una fuga. Un contratista de excavación abrió una zanja de aproximadamente 1,8 m de profundidad sin entibado; en ese momento no hay nadie dentro. El capataz le dice que «antes de bajar, el contratista pone las tablas».",
+"En el obrador hay cuatro bolsones con tierra impregnada con hidrocarburos de reparaciones anteriores. El procedimiento PG-08 Rev. 2 «Gestión de residuos» establece que este residuo se envía a un operador habilitado con manifiesto de transporte. El responsable del obrador informa que, desde marzo, para ahorrar costos, el contratista de excavación lleva los bolsones a un relleno municipal. No hay manifiestos desde marzo.",
+"Para cerrar la reparación, el instructivo IT-05 exige una prueba de hermeticidad con detector de fugas calibrado. El detector usado hoy (N.° de serie 2231) tiene el certificado de calibración vencido el 30/06/2026; las planillas de prueba de julio a noviembre registran ese mismo equipo."],
+n:{
+"9001":{v:"NC",cl:{o:["7.1.5.2 Trazabilidad de los resultados de medición","7.1.3 Infraestructura","8.4.2 Tipo y alcance del control","9.1.3 Análisis y evaluación"],w:"El equipo de medición no está calibrado a intervalos especificados: 7.1.5.2 a). Además, hay que evaluar la validez de las mediciones previas."},
+ red:{o:["Desvío: No en todos los casos se evidenció que el equipo de medición se calibre o verifique a intervalos especificados. Evidencia: el detector de fugas N.° de serie 2231, usado en las pruebas de hermeticidad exigidas por el IT-05, tiene el certificado de calibración vencido el 30/06/2026; las planillas de prueba de julio a noviembre de 2026 registran su uso.","Desvío: Los equipos de medición de la empresa nunca están calibrados. Evidencia: detector 2231.","Desvío: No se calibró el detector. Evidencia: el capataz parece no conocer el instructivo IT-05."],w:"La correcta identifica el equipo, el criterio (IT-05), la fecha de vencimiento y el período afectado. Las otras generalizan («nunca») o usan una impresión subjetiva como evidencia."},
+ lv:[{t:"7.1.5.2 · Verificar el programa de calibración de los detectores.",ok:1},{t:"7.1.5.2 · Verificar si evaluaron la validez de las pruebas hechas con el detector vencido.",ok:1},{t:"8.6 · Verificar los registros de liberación de las reparaciones de julio a noviembre.",ok:1},{t:"8.5.1 · Verificar la disponibilidad de recursos de medición idóneos en las cuadrillas.",ok:1},{t:"8.7 · Verificar el tratamiento de los servicios que podrían no ser conformes.",ok:1},{t:"10.2 · Verificar si se trató como no conformidad.",ok:1},{t:"8.1.4.2 (45001) · Verificar la coordinación con el contratista.",ok:0},{t:"6.1.2 (14001) · Verificar los aspectos del obrador.",ok:0},{t:"9.1.2 · Verificar la satisfacción del cliente con la zanja.",ok:0},{t:"8.3 · Verificar el diseño de la red.",ok:0}]},
+"14001":{v:"NC",cl:{o:["8.1 Planificación y control operacional","6.1.2 Aspectos ambientales","9.1.2 Evaluación de compliance","7.3 Toma de conciencia"],w:"Existe el criterio (PG-08) y no se aplica, y además no se controla el proceso suministrado externamente (transporte del residuo): 8.1."},
+ red:{o:["Desvío: Se evidenció que la organización no implementa el control de los procesos de acuerdo con los criterios de operación establecidos ni controla los procesos suministrados externamente. Evidencia: el PG-08 Rev. 2 establece el envío de tierra con hidrocarburos a operador habilitado con manifiesto; el responsable del obrador declaró que desde marzo el contratista de excavación la lleva a un relleno municipal; no hay manifiestos desde marzo de 2026.","Desvío: El contratista contamina el relleno municipal. Evidencia: bolsones en el obrador.","Desvío: Se observaron cuatro bolsones de tierra en el obrador. Evidencia: recorrida."],w:"La correcta vincula el criterio documentado, la declaración y la ausencia de registros. Las otras acusan a un tercero sin evidencia o describen un hecho sin señalar ningún desvío."},
+ lv:[{t:"8.1 · Verificar la aplicación del PG-08 y los manifiestos.",ok:1},{t:"8.1 · Verificar el control sobre el contratista que transporta residuos.",ok:1},{t:"6.1.3 · Verificar las obligaciones sobre residuos peligrosos.",ok:1},{t:"9.1.2 · Verificar la evaluación de compliance sobre residuos.",ok:1},{t:"6.1.2 · Verificar la significancia del aspecto «residuos con hidrocarburos».",ok:1},{t:"7.3 · Verificar la toma de conciencia del responsable del obrador.",ok:1},{t:"7.1.5 (9001) · Verificar el detector de fugas.",ok:0},{t:"8.1.2 (45001) · Verificar el entibado de la zanja.",ok:0},{t:"5.4 (14001) · Verificar la consulta a los trabajadores.",ok:0},{t:"8.5.2 (9001) · Verificar la trazabilidad de las reparaciones.",ok:0}]},
+"45001":{v:"SI",lv:[
+{t:"8.1.4.2 · Verificar cómo coordinan con el contratista los peligros de excavación — acuerdos, actas de coordinación.",ok:1},
+{t:"6.1.2.1 · Verificar si el peligro de derrumbe de zanjas está identificado — matriz IPER.",ok:1},
+{t:"8.1.1 · Verificar los criterios para el entibado y la verificación antes de ingresar — procedimiento, permisos.",ok:1},
+{t:"7.2 · Verificar la competencia del personal del contratista — registros de formación.",ok:1},
+{t:"9.1.1 · Verificar las inspecciones de obra y zanjas — registros de inspección.",ok:1},
+{t:"6.1.3 · Verificar los requisitos legales sobre excavaciones — matriz legal.",ok:1},
+{t:"8.2 · Verificar el plan de respuesta ante derrumbes o escapes de gas — plan y simulacros.",ok:1},
+{t:"7.1.5.2 (45001) · Verificar la calibración del detector de fugas.",ok:0,x:"Es requisito de 9001."},
+{t:"8.1 (45001) · Verificar los manifiestos de residuos.",ok:0,x:"Es un control ambiental (14001)."},
+{t:"9.1.2 (9001) · Verificar la satisfacción de los vecinos.",ok:0,x:"No surge del escenario para 45001."}],
+ w:"No había nadie dentro de la zanja y el capataz declara un control previo al ingreso: falta evidencia de incumplimiento. Hay que investigar la coordinación con el contratista y los controles."}}},
+{t:"Catering industrial",p:[
+"Auditoría de certificación Etapa 2 de ISO 9001, 14001 y 45001 a una empresa de catering que elabora 2.500 viandas diarias para comedores de fábricas.",
+"En la cocina central, el procedimiento PC-03 Rev. 1 indica registrar la temperatura de la cámara de productos cárnicos dos veces por día, con un máximo de 5 °C. El termómetro de la cámara marca 9 °C y la planilla de noviembre no tiene registros entre el 18 y el 22. El encargado de turno dice que «la cámara anda bien, a veces se abre mucho la puerta».",
+"En el patio de servicio hay seis bidones de aceite vegetal usado de las freidoras. El encargado comenta que «los retira una persona que lo reutiliza» y que no sabe si hay algún comprobante.",
+"En el registro de incidentes de SST figuran tres quemaduras en el sector de freidoras en los últimos dos meses (07/09, 30/09 y 21/10). El procedimiento PG-SST-04 Rev. 2 exige investigar todo incidente dentro de las 72 h; ninguno de los tres tiene investigación ni acciones registradas."],
+n:{
+"9001":{v:"NC",cl:{o:["8.5.1 Control de la producción y de la prestación del servicio","8.2.1 Comunicación con el cliente","9.1.2 Satisfacción del cliente","7.1.6 Conocimientos de la organización"],w:"No se implementan las actividades de seguimiento y medición previstas para verificar los criterios de control del proceso: 8.5.1 c). El 8.5.4 Preservación es una alternativa aceptable."},
+ red:{o:["Desvío: Se evidenció que, en algunos casos, la organización no implementa las actividades de seguimiento y medición previstas para verificar los criterios de control del proceso. Evidencia: en la cámara de cárnicos de la cocina central, la planilla de temperaturas de noviembre (PC-03 Rev. 1) no tiene registros del 18 al 22; durante la auditoría el termómetro marcaba 9 °C (máximo: 5 °C).","Desvío: El encargado de turno es descuidado con la cámara. Evidencia: planilla incompleta.","Desvío: Falta registro. Evidencia: algunas planillas incompletas."],w:"La correcta identifica documento, período y valor observado frente al límite. Las otras califican a la persona o son vagas."},
+ lv:[{t:"8.5.1 · Verificar los registros de temperatura de otras cámaras.",ok:1},{t:"8.5.4 · Verificar las condiciones de preservación de la materia prima.",ok:1},{t:"8.7 · Verificar qué hicieron con los productos expuestos a 9 °C.",ok:1},{t:"7.1.5 · Verificar la verificación del termómetro de la cámara.",ok:1},{t:"7.1.3 · Verificar el mantenimiento de la cámara (burletes, equipo de frío).",ok:1},{t:"7.2 · Verificar la formación del encargado en el PC-03.",ok:1},{t:"6.1.2 (14001) · Verificar el aspecto «aceite usado».",ok:0},{t:"10.2 (45001) · Verificar la investigación de quemaduras.",ok:0},{t:"5.4 (9001) · Verificar la consulta a trabajadores.",ok:0},{t:"8.3 · Verificar el diseño del menú.",ok:0}]},
+"14001":{v:"SI",lv:[
+{t:"6.1.2 · Verificar si el aceite vegetal usado está identificado como aspecto ambiental — matriz de aspectos.",ok:1},
+{t:"6.1.3 · Verificar las obligaciones de compliance sobre la gestión del aceite vegetal usado — matriz legal.",ok:1},
+{t:"8.1 · Verificar los criterios de gestión del aceite y el control de quien lo retira — procedimiento, contrato, constancias.",ok:1},
+{t:"9.1.2 · Verificar la evaluación de compliance sobre ese residuo — registro de evaluación.",ok:1},
+{t:"7.3 · Verificar si el encargado conoce el aspecto y su control — entrevista.",ok:1},
+{t:"8.2 · Verificar la respuesta ante derrames de aceite en el patio — plan y kit.",ok:1},
+{t:"7.5.3 · Verificar el control de las constancias de retiro — registros.",ok:1},
+{t:"10.2 (14001) · Verificar la investigación de las quemaduras.",ok:0,x:"Las quemaduras son un tema de SST."},
+{t:"8.5.1 (14001) · Verificar la temperatura de la cámara.",ok:0,x:"Es un tema de calidad (9001)."},
+{t:"5.4 (14001) · Verificar la consulta a los trabajadores.",ok:0,x:"Es requisito de 45001."}],
+ w:"La declaración del encargado no basta para afirmar un incumplimiento: no se sabe qué exige el sistema ni la legislación, ni a dónde va el aceite. Hay que seguir investigando."},
+"45001":{v:"NC",cl:{o:["10.2 Incidentes, no conformidades y acciones correctivas","8.1.2 Eliminar peligros y reducir riesgos para la SST","7.2 Competencia","9.1.1 Seguimiento, medición, análisis y evaluación · Generalidades"],w:"Ante incidentes la organización debe reaccionar y evaluar, con participación de los trabajadores, la necesidad de acciones correctivas, investigando el incidente: 10.2."},
+ red:{o:["Desvío: Se evidenció que la organización no reacciona de manera oportuna ante los incidentes ni evalúa la necesidad de acciones correctivas investigándolos. Evidencia: el registro de incidentes muestra tres quemaduras en el sector de freidoras (07/09, 30/09 y 21/10/2026) sin investigación ni acciones registradas; el PG-SST-04 Rev. 2 exige investigar dentro de las 72 h.","Desvío: Hay demasiados accidentes en la cocina. Evidencia: registro de incidentes.","Desvío: Se recomienda comprar freidoras con tapa automática. Evidencia: tres quemaduras."],w:"La correcta vincula el requisito con las fechas y el criterio interno. Las otras son juicios («demasiados») o soluciones."},
+ lv:[{t:"10.2 · Verificar la investigación de las quemaduras.",ok:1},{t:"5.4 · Verificar la participación de los trabajadores en la investigación.",ok:1},{t:"6.1.2.1 · Verificar los peligros del sector freidoras.",ok:1},{t:"8.1.2 · Verificar los controles definidos según la jerarquía.",ok:1},{t:"7.2 · Verificar la formación del personal de freidoras.",ok:1},{t:"9.1.1 · Verificar el seguimiento de indicadores de incidentes.",ok:1},{t:"8.5.1 (9001) · Verificar la cámara de cárnicos.",ok:0},{t:"6.1.3 (14001) · Verificar las obligaciones sobre aceite usado.",ok:0},{t:"8.4.1 (9001) · Verificar los proveedores de carne.",ok:0},{t:"9.1.2 (9001) · Verificar la satisfacción del cliente.",ok:0}]}}},
+{t:"Taller de mantenimiento de colectivos",p:[
+"Auditoría de recertificación de ISO 9001, 14001 y 45001 a un taller que hace el mantenimiento de una flota de 180 colectivos urbanos para una empresa de transporte.",
+"El contrato con el cliente exige registrar en cada orden de trabajo (OT) el número de lote de las pastillas de freno instaladas. Usted revisa cinco OT de noviembre: en tres (OT 3341, 3345 y 3350) no figura el lote.",
+"En la fosa 2, un mecánico cambia aceite de motor. El plan de respuesta ante derrames PE-03 Rev. 1 establece un kit antiderrame en cada fosa y un simulacro semestral. En la fosa 2 hay un cartel «Kit antiderrame», pero el kit no está; el último simulacro registrado es de octubre de 2025.",
+"En el sector de motores, un mecánico le comenta que la semana pasada se cortó una eslinga mientras levantaban un motor con el aparejo y que «por suerte nadie estaba abajo»."],
+n:{
+"9001":{v:"NC",cl:{o:["8.5.2 Identificación y trazabilidad","8.2.2 Determinación de los requisitos relacionados con los productos y servicios","7.5.3 Control de la información documentada","8.4.3 Información para los proveedores externos"],w:"La trazabilidad es un requisito del cliente y no se controla la identificación única: 8.5.2 c) y d)."},
+ red:{o:["Desvío: No en todos los casos se evidenció que la organización controle la identificación única de las salidas cuando la trazabilidad es un requisito. Evidencia: el contrato con el cliente exige registrar el lote de las pastillas de freno instaladas; en 3 de 5 órdenes de trabajo de noviembre revisadas (OT 3341, 3345 y 3350) no figura el lote.","Desvío: Ninguna OT del taller tiene trazabilidad. Evidencia: OT de noviembre.","Desvío: El jefe de taller se olvida de cargar los lotes. Evidencia: OT 3341."],w:"La correcta indica la muestra (3 de 5) y las OT. Las otras generalizan más allá de la muestra o culpan a una persona."},
+ lv:[{t:"8.5.2 · Verificar otras OT y la trazabilidad de repuestos críticos.",ok:1},{t:"8.2.3 · Verificar cómo revisaron los requisitos del contrato.",ok:1},{t:"8.5.1 · Verificar la información documentada que usan los mecánicos para cargar la OT.",ok:1},{t:"8.4.2 · Verificar la identificación de lotes en la recepción de pastillas.",ok:1},{t:"7.3 · Verificar si los mecánicos conocen el requisito del cliente.",ok:1},{t:"9.1.2 · Verificar reclamos del cliente sobre trazabilidad.",ok:1},{t:"8.2 (9001) · Verificar el kit antiderrame.",ok:0},{t:"10.2 (45001) · Verificar la investigación de la eslinga.",ok:0},{t:"6.1.2 (14001) · Verificar el aspecto «aceite usado».",ok:0},{t:"5.4 (9001) · Verificar la consulta a trabajadores.",ok:0}]},
+"14001":{v:"NC",cl:{o:["8.2 Preparación y respuesta ante emergencias","6.1.2 Aspectos ambientales","8.1 Planificación y control operacional","7.2 Competencia"],w:"El plan PE-03 no se implementa según lo planificado (falta el kit) y no se pone a prueba periódicamente: 8.2 a) y d)."},
+ red:{o:["Desvío: Se evidenció que la organización no implementa los procesos de preparación y respuesta ante emergencias según lo planificado ni pone a prueba periódicamente las acciones de respuesta. Evidencia: el PE-03 Rev. 1 establece un kit antiderrame por fosa y simulacro semestral; en la fosa 2 no se encontró el kit (sólo el cartel) y el último simulacro registrado es de octubre de 2025.","Desvío: La fosa 2 está desordenada y es probable que haya derrames. Evidencia: recorrida.","Desvío: No se determinaron los aspectos ambientales del cambio de aceite. Evidencia: fosa 2."],w:"La correcta vincula el plan documentado con dos hechos verificables. Las otras son especulaciones o plantean un desvío sin evidencia."},
+ lv:[{t:"8.2 · Verificar el kit en las demás fosas.",ok:1},{t:"8.2 · Verificar el programa y los registros de simulacros.",ok:1},{t:"6.1.2 · Verificar la emergencia «derrame» en la matriz.",ok:1},{t:"7.2 · Verificar la formación del personal en respuesta a derrames.",ok:1},{t:"8.1 · Verificar la gestión del aceite usado.",ok:1},{t:"10.2 · Verificar derrames ocurridos y acciones tomadas.",ok:1},{t:"8.5.2 (9001) · Verificar los lotes de pastillas.",ok:0},{t:"10.2 (45001) · Verificar la eslinga.",ok:0},{t:"5.4 (14001) · Verificar la consulta a trabajadores.",ok:0},{t:"9.1.2 (9001) · Verificar la satisfacción del cliente.",ok:0}]},
+"45001":{v:"SI",lv:[
+{t:"10.2 · Verificar si el incidente de la eslinga se informó e investigó — registro e informe de investigación.",ok:1},
+{t:"5.4 · Verificar la participación de los trabajadores en esa investigación — actas.",ok:1},
+{t:"6.1.2.1 · Verificar si están identificados los peligros de izaje — matriz IPER.",ok:1},
+{t:"8.1.1 · Verificar los criterios de inspección de eslingas y aparejos — procedimiento.",ok:1},
+{t:"9.1.1 · Verificar las inspecciones de elementos de izaje — registros.",ok:1},
+{t:"7.2 · Verificar la competencia del personal en izaje — registros de formación.",ok:1},
+{t:"6.1.3 · Verificar los requisitos legales sobre equipos de izaje — matriz legal.",ok:1},
+{t:"8.5.2 (45001) · Verificar los lotes de pastillas de freno.",ok:0,x:"Es requisito de 9001."},
+{t:"8.2 (45001) · Verificar el kit antiderrame.",ok:0,x:"El derrame es una emergencia ambiental, propia de 14001 en este escenario."},
+{t:"9.1.2 (9001) · Verificar la satisfacción del cliente.",ok:0,x:"No surge del escenario para 45001."}],
+ w:"El comentario del mecánico es información, todavía no es evidencia de incumplimiento: hay que verificar si el casi accidente se registró, se investigó y si los controles de izaje existen."}}}
+];
+
+// ===== Motor del juego =====
+const SECS=[{n:"Sección 1 · Selección múltiple",c:"#0057b8",max:15},{n:"Sección 2 · Desarrollo",c:"#00843d",max:40},{n:"Sección 3 · Escenario",c:"#c8231a",max:45}];
+const LIMIT=20*60;
+const NORMS=[["9001","ISO 9001:2026"],["14001","ISO 14001:2026"],["45001","ISO 45001:2018"]];
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const sh=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const fmt=x=>String(Math.round(x*10)/10).replace(".",",");
+let G=null,timer=null,nombre="",seen={};
+try{nombre=localStorage.getItem("sgi-ex-nombre")||"";seen=JSON.parse(localStorage.getItem("sgi-ex-seen")||"{}")}catch(e){}
+
+// sortea priorizando lo que no salió en partidas anteriores
+function pick(arr,key,n){
+  const used=new Set(seen[key]||[]), idx=arr.map((_,i)=>i);
+  const fresh=sh(idx.filter(i=>!used.has(i))), old=sh(idx.filter(i=>used.has(i)));
+  const out=fresh.concat(old).slice(0,n);
+  seen[key]=fresh.length<=n?out.slice():[...used,...out];
+  return out.map(i=>arr[i]);
+}
+function saveSeen(){try{localStorage.setItem("sgi-ex-seen",JSON.stringify(seen))}catch(e){}}
+
+function mc(q,sec,max,tag){const order=q.fix?q.o.map((_,i)=>i):sh(q.o.map((_,i)=>i));return {k:"mc",sec,max,tag,q,order,ans:order.indexOf(q.a)}}
+function build(){
+  const items=[];
+  pick(S1,"s1",6).forEach((q,i)=>items.push(mc(q,0,2.5,"Pregunta 1."+(i+1))));
+  const s=pick(SIT,"sit",1)[0];
+  items.push({k:"multi",sec:1,max:10,n:4,tag:"Pregunta 2.1 · Situación de auditoría",h:s.h,q:s.q,o:sh(s.o),w:s.w,r:s.r});
+  const c=pick(CAM,"cam",1)[0];
+  items.push({k:"multi",sec:1,max:10,n:5,tag:"Pregunta 2.2 · Enfoque holístico",h:c.h,q:"Elegí cinco (5) temas que indagarías para buscar conformidad con las Normas ISO, con su cláusula correcta.",o:sh(c.o),w:c.w,r:c.r});
+  pick(ENU,"enu",2).forEach((e,i)=>items.push({k:"multi",sec:1,max:5,n:3,tag:"Pregunta 2.3."+"ab"[i]+" · Enumerá",q:e.q,o:sh(e.o),w:e.w,r:e.r}));
+  const l=pick(LVT,"lvt",1)[0], pool=[...new Set(LVT.flatMap(t=>t.acts.map(a=>a.c)))];
+  const acts=sh(l.acts).slice(0,5).map(a=>{const own=sh([...new Set(l.acts.map(x=>x.c))].filter(x=>x!==a.c)), oth=sh(pool.filter(x=>x!==a.c&&!own.includes(x)));return {t:a.t,c:a.c,opts:sh([a.c,...own.concat(oth).slice(0,3)])}});
+  items.push({k:"match",sec:1,max:10,tag:"Pregunta 2.4 · Lista de verificación",tema:l.tema,acts,r:N3});
+  const e=pick(ESC,"esc",1)[0];
+  NORMS.forEach(([k,lab])=>items.push({k:"esc",sec:2,max:15,tag:"Pregunta 3 · "+lab,e,nk:k,lab,d:e.n[k]}));
+  saveSeen();
+  return items;
+}
+function route(){
+  $("#route").innerHTML=SECS.map((s,i)=>{const cur=G&&!G.over&&G.items[G.i]&&G.items[G.i].sec===i, done=G&&G.items.filter(x=>x.sec===i).every(x=>x.done);
+    return `<span class="st ${cur?"on":""} ${done&&!cur?"done":""}">${s.n} · ${s.max} pts</span>`}).join("");
+}
+function total(){return G.items.reduce((a,x)=>a+(x.sc||0),0)}
+function tick(){
+  if(!G||G.over)return;const left=Math.max(0,LIMIT-Math.floor((Date.now()-G.t0)/1000));
+  $("#clock").textContent=Math.floor(left/60)+":"+String(left%60).padStart(2,"0");
+  $("#clockp").classList.toggle("warn",left<=180);
+  if(left===0){G.timeout=true;end()}
+}
+function intro(){
+  G=null;clearInterval(timer);$("#stats").hidden=true;route();
+  $("#card").innerHTML=`<div class="intro" style="display:grid;gap:16px">
+  <h2>Simulacro del Examen Tipo en 20 minutos</h2>
+  <p style="margin:0">Jugás solo/a, desde el celu o la compu. Tiene la <b>misma estructura que el examen</b>: tres secciones, 100 puntos y la misma regla de aprobación. Está comprimido para que entre en 20 minutos.</p>
+  <table class="pt"><tr><th>Sección</th><th>Qué hacés</th><th>Puntos</th></tr>
+  <tr><td>1 · Selección múltiple</td><td>6 preguntas de opción única</td><td>15</td></tr>
+  <tr><td>2 · Desarrollo</td><td>Situación de auditoría, enfoque holístico ante un cambio, dos enumeraciones y una lista de verificación con cláusulas</td><td>40</td></tr>
+  <tr><td>3 · Escenario</td><td>Para cada norma decidís <b>No conformidad</b> o <b>Seguir investigando</b> y completás la NC o la lista de verificación</td><td>45</td></tr></table>
+  <ul><li><b>Aprobás</b> con 70 puntos o más y al menos el 50% en cada sección, como en el examen.</li>
+  <li>En la sección 3 rige la regla del examen: si planteás una NC sin evidencia suficiente, 0 puntos en esa norma; si hacés la lista de verificación cuando había NC, como máximo el 70%.</li>
+  <li>El reloj corre 20 minutos. Si se termina, se corrige lo que respondiste.</li>
+  <li>Cada partida sortea preguntas, situaciones y escenarios distintos: jugalo varias veces.</li></ul>
+  <label class="nm">Tu nombre (opcional, para la captura final)<input type="text" id="nm" maxlength="40" value="${esc(nombre)}" autocomplete="name"></label>
+  <div class="bar"><button class="btn" id="go">Empezar ▶</button></div></div>`;
+  $("#go").onclick=()=>{nombre=$("#nm").value.trim();try{localStorage.setItem("sgi-ex-nombre",nombre)}catch(e){}start()};
+}
+function start(){
+  G={items:build(),i:0,t0:Date.now(),over:false};$("#stats").hidden=false;$("#pts").textContent=0;
+  clearInterval(timer);timer=setInterval(tick,1000);tick();show();
+}
+function head(it){const s=SECS[it.sec];return `<div class="meta"><span class="sign" style="background:${s.c}">${s.n}</span><span class="kind">${esc(it.tag)}</span><span>${fmt(it.max)} pts · ${G.i+1} de ${G.items.length}</span></div>`}
+function foot(){return `<div id="fbx"></div><div class="bar"><div class="prog" aria-hidden="true"><i style="width:${G.i/G.items.length*100}%"></i></div><button class="btn" id="next" hidden>${G.i+1<G.items.length?"Siguiente ▶":"Ver resultado ▶"}</button></div>`}
+function show(){
+  if(G.over)return;route();const it=G.items[G.i];
+  if(it.k==="mc")showMC(it);else if(it.k==="multi")showMulti(it);else if(it.k==="match")showMatch(it);else showEsc(it);
+  window.scrollTo({top:0});
+}
+function fb(ok,w,r,title,extra){
+  const cls=ok===true?"":ok===false?"bad":"mid";
+  $("#fbx").innerHTML=`<div class="fb ${cls}"><h3>${title}</h3><p>${esc(w)}</p>${extra||""}${r?`<small>Fuente: ${esc(r)}</small>`:""}</div>`;
+  $("#pts").textContent=fmt(total());
+  const n=$("#next");n.hidden=false;n.onclick=next;n.focus({preventScroll:true});
+  $("#fbx").scrollIntoView({behavior:"smooth",block:"nearest"});
+}
+// --- opción única ---
+function mcHTML(q,order,id){const long=q.o.some(o=>o.length>90);return `<div class="opts ${long?"one":""}" id="${id}">${order.map((oi,k)=>`<button class="opt" data-k="${k+1}" data-i="${k}">${esc(q.o[oi])}</button>`).join("")}</div>`}
+function markMC(id,ans,k){$$("#"+id+" .opt").forEach((b,i)=>{b.disabled=true;if(i===ans)b.classList.add("right");else if(i===k)b.classList.add("wrong");else b.classList.add("dim")})}
+function showMC(it){
+  $("#card").innerHTML=head(it)+`<p class="q">${esc(it.q.q)}</p>`+mcHTML(it.q,it.order,"o1")+foot();
+  $$("#o1 .opt").forEach(b=>b.onclick=()=>answerMC(+b.dataset.i));
+}
+function answerMC(k){
+  const it=G.items[G.i];if(it.done)return;it.done=true;const ok=k===it.ans;it.sc=ok?it.max:0;
+  markMC("o1",it.ans,k);fb(ok,it.q.w,it.q.r,ok?`¡Bien! +${fmt(it.max)}`:"No era esa");
+}
+// --- elegí N ---
+function multiHTML(o,n,id){return `<p class="count" id="${id}c">Elegiste 0 de ${n}</p><div class="opts one" id="${id}">${o.map((x,k)=>`<button class="opt" data-k="${String.fromCharCode(65+k)}" data-i="${k}" aria-pressed="false">${esc(x.t)}</button>`).join("")}</div>`}
+function bindMulti(id,n,onReady){
+  const sel=new Set();
+  $$("#"+id+" .opt").forEach(b=>b.onclick=()=>{const i=+b.dataset.i;
+    if(sel.has(i))sel.delete(i);else{if(sel.size>=n)return;sel.add(i)}
+    b.setAttribute("aria-pressed",sel.has(i));$("#"+id+"c").textContent=`Elegiste ${sel.size} de ${n}`;onReady(sel.size===n)});
+  return sel;
+}
+function gradeMulti(id,o,sel){
+  let good=0;
+  $$("#"+id+" .opt").forEach((b,i)=>{b.disabled=true;b.setAttribute("aria-pressed","false");const x=o[i];
+    if(sel.has(i)&&x.ok){b.classList.add("right");good++}
+    else if(sel.has(i)){b.classList.add("wrong");if(x.x)b.insertAdjacentHTML("beforeend",`<span class="x">${esc(x.x)}</span>`)}
+    else if(x.ok)b.classList.add("miss");else b.classList.add("dim")});
+  return good;
+}
+function showMulti(it){
+  $("#card").innerHTML=head(it)+(it.h?`<div class="hz">${esc(it.h)}</div>`:"")+`<p class="q">${esc(it.q)}<small>Elegí ${it.n}. Cada acierto suma ${fmt(it.max/it.n)} puntos.</small></p>`+multiHTML(it.o,it.n,"m1")+`<div class="bar"><button class="btn" id="chk" disabled>Corregir</button></div>`+foot();
+  const sel=bindMulti("m1",it.n,r=>$("#chk").disabled=!r);
+  $("#chk").onclick=()=>{if(it.done)return;it.done=true;$("#chk").hidden=true;
+    const g=gradeMulti("m1",it.o,sel);it.sc=g*it.max/it.n;
+    fb(g===it.n?true:g>=it.n/2?null:false,it.w,it.r,`${g} de ${it.n} pertinentes · +${fmt(it.sc)}`,`<p class="hint" style="margin:0">Con línea punteada verde: respuestas válidas que no elegiste.</p>`)};
+}
+// --- lista de verificación: cláusula correcta ---
+function showMatch(it){
+  $("#card").innerHTML=head(it)+`<p class="q">Lista de verificación: ${esc(it.tema)}<small>Para cada acción de búsqueda de evidencia, elegí la cláusula de las Normas ISO contra la cual se evalúa. 2 puntos por acción.</small></p>
+  <div style="display:grid;gap:10px">${it.acts.map((a,p)=>`<div class="act" id="ac${p}"><p>${esc(a.t)}</p><select data-p="${p}" aria-label="Cláusula"><option value="">Elegí la cláusula…</option>${a.opts.map(o=>`<option>${esc(o)}</option>`).join("")}</select><div class="fix" hidden></div></div>`).join("")}</div>
+  <div class="bar"><button class="btn" id="chk" disabled>Corregir</button></div>`+foot();
+  $$("select").forEach(s=>s.onchange=()=>$("#chk").disabled=$$("select").some(x=>!x.value));
+  $("#chk").onclick=()=>{if(it.done)return;it.done=true;$("#chk").hidden=true;let g=0;
+    it.acts.forEach((a,p)=>{const s=$(`select[data-p="${p}"]`),ok=s.value===a.c;g+=ok;s.disabled=true;$("#ac"+p).classList.add(ok?"right":"wrong");
+      if(!ok){const f=$("#ac"+p+" .fix");f.hidden=false;f.textContent="Era: "+a.c}});
+    it.sc=g*2;fb(g===5?true:g>=3?null:false,"En el examen, la lista de verificación pide recorrer el ciclo PHVA con cláusulas de las tres normas: identificación (6), control operacional (8), evaluación (9) y mejora (10), con la evidencia esperada en cada acción.",it.r,`${g} de 5 correctas · +${fmt(it.sc)}`)};
+}
+// --- sección 3: escenario por norma ---
+function showEsc(it){
+
+  $("#card").innerHTML=head(it)+`<details class="hz" open><summary>Escenario: ${esc(it.e.t)}</summary>${it.e.p.map(x=>`<p>${esc(x)}</p>`).join("")}</details>
+  <p class="q">Resultado del análisis para ${esc(it.lab)}<small>¿Hay evidencia suficiente de no conformidad para esta norma?</small></p>
+  <div class="big2" id="vv"><button class="opt" data-k="A" data-v="NC">No conformidad</button><button class="opt" data-k="B" data-v="SI">Seguir investigando</button></div><div id="sub" style="display:grid;gap:14px"></div>`+foot();
+  $$("#vv .opt").forEach(b=>b.onclick=()=>verdict(it,b.dataset.v));
+}
+function verdict(it,v){
+  if(it.v)return;it.v=v;const d=it.d,ok=v===d.v;
+  $$("#vv .opt").forEach(b=>{b.disabled=true;b.classList.add(b.dataset.v===d.v?"right":b.dataset.v===v?"wrong":"dim")});
+  it.sc=ok?3:0;$("#pts").textContent=fmt(total());
+  const sub=$("#sub");
+  if(v==="NC"&&ok){
+    sub.innerHTML=`<p class="hint" style="margin:0">Clasificación correcta: +3. Ahora completá el informe de NC.</p><p class="q" style="font-size:20px">1) N.° de cláusula y requisito (4 pts)</p>`+mcHTML(d.cl,it.co=sh([0,1,2,3]),"cl");
+    $$("#cl .opt").forEach(b=>b.onclick=()=>{if(it.cdone)return;it.cdone=true;const k=+b.dataset.i,a=it.co.indexOf(0);markMC("cl",a,k);if(k===a)it.sc+=4;$("#pts").textContent=fmt(total());
+      sub.insertAdjacentHTML("beforeend",`<p class="hint" style="margin:0">${esc(d.cl.w)}</p><p class="q" style="font-size:20px">2) Descripción y evidencia objetiva: elegí la mejor redacción (8 pts)</p>`+mcHTML(d.red,it.ro=sh([0,1,2]),"rd"));
+      $$("#rd .opt").forEach(c=>c.onclick=()=>{if(it.done)return;it.done=true;const k2=+c.dataset.i,a2=it.ro.indexOf(0);markMC("rd",a2,k2);if(k2===a2)it.sc+=8;
+        fb(it.sc===15?true:it.sc>=8?null:false,d.red.w,"Examen Tipo SGI-04 · criterios de corrección de la sección 3",`NC · ${fmt(it.sc)} de 15`)})});
+  } else if(v==="NC"){
+    it.done=true;
+    fb(false,"Para el modelo de corrección no hay evidencia suficiente de no conformidad: en el examen, plantear una NC en este caso da 0 puntos. "+d.w,null,"Era «Seguir investigando» · 0 de 15",`<p style="margin-top:6px"><b>Acciones de búsqueda pertinentes:</b></p><ul>${d.lv.filter(x=>x.ok).map(x=>`<li>${esc(x.t)}</li>`).join("")}</ul>`);
+  } else {
+    sub.innerHTML=`<p class="hint" style="margin:0">${ok?"Clasificación correcta: +3.":"Anotado. Seguí con la lista de verificación."} Elegí las 6 acciones de búsqueda pertinentes, con su cláusula (2 pts c/u).</p>`+multiHTML(d.lv,6,"lv")+`<div class="bar"><button class="btn" id="chk" disabled>Corregir</button></div>`;
+    it.lo=sh(d.lv.map((_,i)=>i));
+    // reordenar opciones de la lista
+    const o=it.lo.map(i=>d.lv[i]);$("#lv").innerHTML=o.map((x,k)=>`<button class="opt" data-k="${String.fromCharCode(65+k)}" data-i="${k}" aria-pressed="false">${esc(x.t)}</button>`).join("");
+    const sel=bindMulti("lv",6,r=>$("#chk").disabled=!r);
+    $("#chk").onclick=()=>{if(it.done)return;it.done=true;$("#chk").hidden=true;const g=gradeMulti("lv",o,sel);
+      if(ok){it.sc=3+2*g;fb(g>=5?true:g>=3?null:false,d.w,"Examen Tipo SGI-04 · criterios de corrección de la sección 3",`Lista de verificación · ${fmt(it.sc)} de 15`)}
+      else{it.sc=Math.min(10.5,0.7*(3+2*g));
+        fb(false,"Para el modelo de corrección había evidencia suficiente de NC. En el examen, la lista de verificación en ese caso vale como máximo el 70%.",null,`Era «No conformidad» · ${fmt(it.sc)} de 15`,`<div class="model"><b>NC modelo · ${esc(d.cl.o[0])}</b><br>${esc(d.red.o[0])}</div>`)}};
+  }
+}
+function next(){G.i++;if(G.i<G.items.length)show();else end()}
+function end(){
+  if(G.over)return;G.over=true;clearInterval(timer);
+  const used=LIMIT-Math.max(0,LIMIT-Math.floor((Date.now()-G.t0)/1000));
+  G.items.forEach(x=>{if(!x.done){x.sc=x.sc||0;x.skip=!x.v&&!x.done}});
+  route();const t=total(),secs=SECS.map((s,i)=>G.items.filter(x=>x.sec===i).reduce((a,x)=>a+(x.sc||0),0));
+  const pass=t>=70&&secs.every((v,i)=>v>=SECS[i].max/2);
+  const rows=SECS.map((s,i)=>`<div class="row"><span>${s.n}</span><div class="prog" title="Línea punteada: 50%"><i style="width:${secs[i]/s.max*100}%;background:${s.c}"></i></div><span>${fmt(secs[i])} / ${s.max}${secs[i]>=s.max/2?" ✓":" ✗"}</span></div>`).join("");
+  const cut=t=>t.length>120?t.slice(0,117)+"…":t;
+  const miss=G.items.filter(x=>(x.sc||0)<x.max).map(x=>{
+    const txt=x.k==="mc"?x.q.q:x.k==="multi"?(x.h||x.q):x.k==="match"?"Lista de verificación: "+x.tema:"Escenario «"+x.e.t+"» · era "+(x.d.v==="NC"?"No conformidad":"Seguir investigando");
+    const src=x.k==="mc"?x.q.r:x.r||"Examen Tipo SGI-04";
+    return `<li><b>${esc(x.tag)}</b> (${fmt(x.sc||0)}/${fmt(x.max)}${x.done?"":", sin responder"}): ${esc(cut(txt))} <small>· ${esc(src)}</small></li>`}).join("");
+  const mm=Math.floor(used/60),ss=used%60;
+  $("#card").innerHTML=`<div class="end" style="display:grid;gap:18px">
+   <div class="meta"><span class="sign" style="background:#141414">Resultado${nombre?" · "+esc(nombre):""}</span><span>Tiempo usado: ${mm}:${String(ss).padStart(2,"0")}${G.timeout?" · se terminó el tiempo":""}</span></div>
+   <div style="display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center"><div class="big">${fmt(t)}<span style="font-size:.4em">/100</span></div>
+   <span class="stamp" style="color:${pass?"var(--green)":"var(--red)"}">${pass?"APROBADO":"NO APROBADO"}</span></div>
+   <p style="margin:0">${pass?"Superaste los 70 puntos y el 50% en cada sección.":t>=70?"Llegaste a 70 puntos, pero en el examen también hace falta al menos el 50% en cada sección.":"Para aprobar hacen falta 70 puntos y al menos el 50% en cada sección."}</p>
+   <div class="rows">${rows}</div>
+   ${miss?`<div><h2 style="font-size:26px;margin-bottom:8px">Para repasar</h2><ul class="miss2">${miss}</ul></div>`:""}
+   <div class="takeaway"><h3>Claves para el examen real</h3><ol>
+    <li><b>Tiempo:</b> el examen dura 2 horas. Orientación: 10' de lectura, 20' para la sección 1 y 45' para cada una de las secciones 2 y 3.</li>
+    <li><b>Aprobación:</b> 70 puntos y al menos el 50% en cada una de las tres secciones.</li>
+    <li><b>Sección 2:</b> enfoque holístico. Cubrí las tres normas, varias cláusulas y el ciclo PHVA, y citá cada cláusula con su norma.</li>
+    <li><b>Sección 3, NC:</b> sólo con evidencia suficiente: requisito incumplido + evidencia objetiva verificable. Una NC sin sustento da 0 puntos.</li>
+    <li><b>Sección 3, lista de verificación:</b> seis acciones de búsqueda pertinentes al escenario, cada una con cláusula y evidencia esperada. Si había NC, vale como máximo el 70%.</li>
+    <li><b>Informe de NC:</b> descripción (el requisito en negativo), evidencia objetiva precisa (documento, revisión, fecha, lugar, puesto), cláusula con el texto del requisito y redacción clara, sin juicios ni soluciones.</li></ol></div>
+   <div class="bar"><button class="btn" id="again">Jugar otra vez (casos nuevos)</button><button class="btn ghost" id="home">Inicio</button></div></div>`;
+  $("#again").onclick=start;$("#home").onclick=intro;window.scrollTo({top:0,behavior:"smooth"});
+}
+document.addEventListener("keydown",e=>{
+  if(!G||G.over||/INPUT|SELECT/.test(e.target.tagName))return;const it=G.items[G.i];if(!it)return;
+  if(e.key==="Enter"&&it.done){const n=$("#next");if(n&&!n.hidden){e.preventDefault();next()}return}
+  if(it.k==="mc"&&!it.done){const k=+e.key-1;if(k>=0&&k<it.order.length){e.preventDefault();answerMC(k)}}
+});
+intro();
+</script>
+</body></html>
